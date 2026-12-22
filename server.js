@@ -1,3 +1,4 @@
+import { plan } from "./planner.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport as Transport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import {
@@ -75,12 +76,10 @@ async function password(x, salt) {
 }
 const json = (body) =>
   Response.json(body, { headers: { "cache-control": "no-store" } });
-export async function handle(req, db, html) {
+export async function handle(req, db, html, config = {}) {
   const url = new URL(req.url),
-    path =
-      url.pathname === "/mcp/" || url.pathname === "/api/mcp"
-        ? "/mcp"
-        : url.pathname,
+    route = url.pathname.replace(/^\/v1(?=\/)/, ""),
+    path = route === "/mcp/" || route === "/api/mcp" ? "/mcp" : route,
     sql = (q, ...params) => db.prepare(q).bind(...params);
   try {
     if (path === "/")
@@ -231,7 +230,9 @@ export async function handle(req, db, html) {
                 );
                 return result.structuredContent;
               }
-              const reply = await genie(input, s, call);
+              const decision = await plan(input, s, config, body.plan);
+              emit({ planner: decision.source, intent: decision.intent });
+              const reply = await genie(decision.text, s, call);
               const cart = await call("view_cart");
               await save();
               emit({ cart, kind: reply.kind, order: reply.order });

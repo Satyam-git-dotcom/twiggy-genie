@@ -1,6 +1,6 @@
 # How an order moves through Twiggy
 
-The Node entry point adapts Express and SQLite to a Fetch handler. The Worker entry point runs the same handler against D1. The catalogue is a read-only JSON snapshot bundled into both. No external AI service receives the profile.
+The Node entry point adapts Express and SQLite to a Fetch handler. The Worker entry point runs the same handler against D1. The catalogue is a read-only JSON snapshot bundled into both. An optional Ollama planner receives the message and cart count. The browser can instead classify text locally. Neither receives the stored profile or authentication token.
 
 ```mermaid
 flowchart LR
@@ -35,3 +35,7 @@ ETA adds prep minutes to straight-line travel at 30 km/h using a local geographi
 ## Operational limits
 
 This is a simulator. Before real traffic, add rate limits to token creation and login, session cleanup, stronger password cost tuning, independent catalogue verification, audit logging and bounded order retention. The deterministic parser can miss paraphrases and compound requests. Review the displayed cart. Speech recognition depends on browser support and may use the browser vendor's service.
+
+## Planner boundary
+
+The planner proposes a constrained food category, spice preference or edit. Strict Zod validation rejects extra fields and unknown actions. Only the original user message can trigger approval. The commerce layer rechecks the authenticated user, live cart, profile and pending ID. Model proposals never provide dish prices, addresses or confirmation IDs. Network or schema failures use the original text. The server logs the planner selection in each stream.

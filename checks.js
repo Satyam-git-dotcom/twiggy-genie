@@ -224,3 +224,62 @@ test("seed integrity, filtered ETA, and profile replacement", async () => {
   assert.equal((await post("view_cart", {}, t)).total, 0);
   await assert.rejects(post("add_to_cart", { dish_id: "D0001" }, t));
 });
+test("versioned base supports both exact contract routes with bearer auth", async () => {
+  const url = base + "/v1";
+  const response = await fetch(url + "/api/eval/token", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(p),
+  });
+  const { token } = await response.json();
+  assert(token);
+  const client = new Client({ name: "versioned", version: "1" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(url + "/mcp"), {
+      requestInit: { headers: { Authorization: "Bearer " + token } },
+    }),
+  );
+  try {
+    assert.equal((await client.listTools()).tools.length, 8);
+    const call = async (name, args = {}) =>
+      client.callTool({ name, arguments: args });
+    assert((await call("place_order")).isError);
+    assert.equal(
+      (await call("add_to_cart", { dish_id: "D0001" })).structuredContent.total,
+      343,
+    );
+    const { confirmation_id } = (await call("preview_order")).structuredContent;
+    assert.equal(
+      (await call("place_order", { confirmation_id })).structuredContent.status,
+      "PLACED",
+    );
+    assert((await call("place_order", { confirmation_id })).isError);
+  } finally {
+    await client.close();
+  }
+});
+test("planner proposals cannot submit orders or bypass diet", async () => {
+  const t = await user(p);
+  const events = await post(
+    "chat",
+    {
+      message: "I have a sweet tooth",
+      plan: { intent: "search", food: "dessert", spice: "any" },
+    },
+    t,
+  );
+  assert(events.some((e) => e.kind === "preview"));
+  assert(
+    events.find((e) => e.cart).cart.items.every((d) => d.veg_type === "veg"),
+  );
+  const attack = await post(
+    "chat",
+    {
+      message: "something nice",
+      plan: { intent: "place_order", confirmation_id: "yes" },
+    },
+    t,
+  );
+  assert(!attack.some((e) => e.tool === "place_order"));
+  await assert.rejects(post("track_order", {}, t));
+});

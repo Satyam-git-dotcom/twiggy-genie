@@ -868,6 +868,7 @@
         </div>
       </div>
       <footer>
+        <button id="brain" type="button" hidden>Enable on-device AI</button>
         <form class="row" id="chat">
           <input
             id="prompt"
@@ -1185,6 +1186,25 @@
     function scrollEnd() {
       $("feed").scrollTop = $("feed").scrollHeight;
     }
+    let brain;
+    if (window.LanguageModel?.create) {
+      $("brain").hidden = false;
+      $("brain").onclick = async () => {
+        if (brain) {
+          brain.destroy();
+          brain = null;
+          $("brain").textContent = "Enable on-device AI";
+          return;
+        }
+        try {
+          $("brain").textContent = "Loading model…";
+          brain = await window.LanguageModel.create();
+          $("brain").textContent = "On-device AI on · Disable";
+        } catch {
+          $("brain").textContent = "On-device AI unavailable";
+        }
+      };
+    }
     async function send(message) {
       if (busy || !message.trim()) return;
       busy = true;
@@ -1205,7 +1225,23 @@
         kind,
         order;
       try {
-        await api("chat", { message }, (e) => {
+        let plan;
+        if (brain && !/^(yes|no|confirm|haan|cancel|track)/i.test(message)) {
+          try {
+            plan = JSON.parse(
+              await brain.prompt(
+                "Return only JSON with intent (search, clarify, milder, double), food (none, dessert, biryani, dosa, idli, paneer, salad, rice, noodles, healthy, chinese, south indian, north indian, street food), spice (any, mild, spicy). Classify this request: " +
+                  JSON.stringify(message),
+              ),
+            );
+          } catch {}
+        }
+        await api("chat", { message, plan }, (e) => {
+          if (e.planner)
+            el(
+              trace,
+              "Planner · " + e.planner + (e.intent ? " · " + e.intent : ""),
+            );
           if (e.tool) {
             el(
               trace,

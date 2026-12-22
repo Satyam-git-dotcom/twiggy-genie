@@ -42,6 +42,7 @@ app.use(async (req, res) => {
     ),
     adapter,
     readFileSync("public/index.html", "utf8"),
+    process.env,
   );
   res.status(r.status).set(Object.fromEntries(r.headers));
   if (r.body) Readable.fromWeb(r.body).pipe(res);

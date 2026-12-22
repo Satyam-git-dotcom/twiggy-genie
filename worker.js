@@ -10,5 +10,5 @@ export default {
             "Cache-Control": "public,max-age=86400",
           },
         })
-      : handle(request, env.DB, html),
+      : handle(request, env.DB, html, env),
 };
