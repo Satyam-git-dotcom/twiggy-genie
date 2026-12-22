@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-process.env.OLLAMA_URL ||= "http://127.0.0.1:11434";
+const provider = process.env.GEMINI_API_KEY ? "gemini" : "ollama";
+if (provider === "ollama") process.env.OLLAMA_URL ||= "http://127.0.0.1:11434";
 const { server, user, post } = await import("./harness.js");
 try {
   const t = await user({
@@ -18,7 +19,7 @@ try {
     return events;
   };
   const e = await turn("I've got a sweet tooth");
-  assert(e.some((x) => x.planner === "ollama" && x.intent === "search"));
+  assert(e.some((x) => x.planner === provider && x.intent === "search"));
   const c = e.find((x) => x.cart);
   assert.equal(c.kind, "preview");
   assert(!c.cart.items[0].allergens.includes("peanut"));

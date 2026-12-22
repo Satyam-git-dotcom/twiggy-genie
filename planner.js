@@ -35,7 +35,62 @@ export async function plan(input, state, config = {}, browserPlan) {
   try {
     let raw = browserPlan,
       source = "browser";
-    if (config.OLLAMA_URL) {
+    if (config.GEMINI_API_KEY) {
+      const model = config.GEMINI_MODEL;
+      if (!model || !/^gemini-[a-z0-9.-]+$/.test(model))
+        throw Error("Missing Gemini model");
+      const r = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+          model +
+          ":generateContent",
+        {
+          method: "POST",
+          signal: AbortSignal.timeout(15000),
+          headers: {
+            "content-type": "application/json",
+            "x-goog-api-key": config.GEMINI_API_KEY,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: instruction }] },
+            contents: [
+              {
+                role: "user",
+                parts: [
+                  {
+                    text: JSON.stringify({
+                      message: input,
+                      cartItems: Object.keys(state.lines).length,
+                    }),
+                  },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0,
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                required: ["intent", "food", "spice"],
+                properties: Object.fromEntries(
+                  Object.entries(planSchema.shape).map(([name, field]) => [
+                    name,
+                    { type: "STRING", enum: field.options },
+                  ]),
+                ),
+              },
+            },
+          }),
+        },
+      );
+      if (!r.ok) throw Error("Gemini unavailable");
+      raw = JSON.parse(
+        (await r.json()).candidates[0].content.parts
+          .filter((p) => !p.thought)
+          .map((p) => p.text)
+          .join(""),
+      );
+      source = "gemini";
+    } else if (config.OLLAMA_URL) {
       const r = await fetch(new URL("/api/chat", config.OLLAMA_URL), {
         method: "POST",
         headers: { "Content-Type": "application/json" },

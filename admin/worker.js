@@ -37,7 +37,9 @@ export default {
       if (!Number.isSafeInteger(page) || page < 0 || page > 100000)
         return deny();
       const r = await fetch(
-        "https://twiggy-genie-sv26.freshazalea1.chatgpt.site/internal/account-report",
+        (env.REPORT_ORIGIN ||
+          "https://twiggy-genie-sv26.freshazalea1.chatgpt.site") +
+          "/internal/account-report",
         {
           method: "POST",
           redirect: "error",

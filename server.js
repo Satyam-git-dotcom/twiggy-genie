@@ -105,6 +105,7 @@ export async function handle(req, db, html, config = {}) {
     if (
       req.headers.get("origin") &&
       req.headers.get("origin") !== url.origin &&
+      req.headers.get("origin") !== config.FRONTEND_ORIGIN &&
       path !== "/mcp"
     )
       return new Response(null, { status: 403 });

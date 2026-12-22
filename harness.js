@@ -1,3 +1,6 @@
+delete process.env.DATABASE_URL;
+delete process.env.RENDER;
+delete process.env.ADMIN_DIGEST;
 process.env.PORT = "0";
 process.env.DB_FILE = ":memory:";
 export const { server } = await import("./local.js");
