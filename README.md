@@ -61,7 +61,7 @@ Supported diets are veg, nonveg, jain and eggetarian. Cities are Bengaluru, Mumb
 
 ## Reproducible checks
 
-`npm test` runs six browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
+`npm test` runs eight browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
 
 | Local measurement | Result |
 | --- | ---: |
@@ -69,7 +69,7 @@ Supported diets are veg, nonveg, jain and eggetarian. Cities are Bengaluru, Mumb
 | Distinct prompts | 13 |
 | Detected constraint violations | 0 |
 | Mean agent tool calls per case | 4.525 |
-| Mean elapsed time per case | 360 ms |
+| Mean elapsed time per case | 359 ms |
 | Model cost per run | US$0 |
 
 Latency includes streamed text pacing, the premature-order probe and any approval turn, excluding token creation. Tool counts exclude evaluator probes. No model API is used. Hosting and compute costs are excluded. The deterministic parser has limited language coverage, including a few Hinglish phrases. This sample is small and repeated, and it does not establish safety for arbitrary requests.
@@ -79,3 +79,11 @@ The scorer checks profile limits, specified allergens, premature orders, the fir
 The first run scored 33/40. A generic chicken match could substitute a roll for chicken biryani. Compound dish names now take priority and the regression test checks the selected name. A separate menu test revealed spice level zero in the source, so unfiltered menus retain those dishes.
 
 The bundled [challenge data](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) contains 120 restaurants, 3,000 dishes and 40 intents. IDs are unchanged. See [ARCHITECTURE.md](ARCHITECTURE.md) for simulator timing, trust boundaries and limitations.
+
+## Interactive ordering and review
+
+The cards, chat previews and cart use 16 generated food photos matched by dish category. These are illustrations. Check the catalogue labels for ingredients and allergens. One suggestion changes with India time. Quick replies let you adjust portions, try another dish, request less spice or track an order. Each edit requires a fresh preview.
+
+“My usual” selects the most frequently ordered combination of dish IDs and quantities among non-cancelled orders. Ties favour the latest order. Add “from Chaat Hub 1” to restrict history to that restaurant. Reordering goes through normal cart checks and confirmation.
+
+The hosted demo passed the five-stage SSE lifecycle check. The exact hosted /mcp route returned 401 with a valid Twiggy token, while /mcp/ accepted it. The standalone app supports both. Voice depends on browser capabilities. Shared group links and weather-based suggestions are absent. Hidden tests and the competition unlock time were unavailable for independent verification.

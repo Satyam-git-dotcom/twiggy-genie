@@ -115,13 +115,44 @@ export async function genie(input, s, call) {
     return preview();
   }
   if (/usual|reorder|same again/.test(t)) {
+    if (
+      !/^(?:(?:get |order )?(?:my |the )?usual|reorder|same again)(?: from .+)?$/.test(
+        t,
+      )
+    )
+      return ask(
+        "Would you like the original order, or a new meal with different preferences?",
+      );
     if (c.items.length)
       return ask("Could you clear the current cart before reordering?");
-    if (!s.orders.length)
-      return ask("What would you like for your first meal?");
-    const o = await call("track_order");
-    if (o.status === "CANCELLED")
-      return refuse("Your latest order was cancelled.");
+    const from = t.split(/\s+from\s+/)[1];
+    const history = s.orders.filter(
+      (o) =>
+        o.status !== "CANCELLED" &&
+        (!from || o.restaurant.toLowerCase() === from),
+    );
+    if (!history.length)
+      return ask(
+        "I don’t have a matching past order. What would you like instead?",
+      );
+    const groups = new Map();
+    for (const past of history) {
+      const key = past.items
+        .map((d) => d.id + "x" + d.quantity)
+        .sort()
+        .join(",");
+      const group = groups.get(key) || { past, count: 0 };
+      group.count++;
+      groups.set(key, group);
+    }
+    const selected = t.includes("usual")
+      ? [...groups.values()].sort((a, b) => b.count - a.count)[0].past
+      : history[0];
+    const o = await call("track_order", { order_id: selected.order_id });
+    if (o.total > p.budget)
+      return refuse(
+        "Your past order exceeds your current budget. Would you like something cheaper?",
+      );
     for (const d of o.items)
       await call("add_to_cart", { dish_id: d.id, quantity: d.quantity });
     return preview();

@@ -20,6 +20,9 @@ const adapter = {
   },
 };
 const app = express();
+app.get("/food.jpg", (req, res) =>
+  res.sendFile("public/food.jpg", { root: process.cwd() }),
+);
 app.use(express.raw({ type: () => true, limit: "64kb" }));
 app.use(async (req, res) => {
   const abort = new AbortController();

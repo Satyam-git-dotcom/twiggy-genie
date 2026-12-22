@@ -146,7 +146,7 @@ test("browser chat decodes split UTF-8 and supports buffered responses", async (
   const html = readFileSync("public/index.html", "utf8");
   const source = html.slice(
     html.indexOf("async function api("),
-    html.indexOf("function button("),
+    html.indexOf("function tile("),
   );
   const wire = 'data: {"chunk":"₹92"}\n\ndata: {"kind":"preview"}\n\n';
   for (const streaming of [true, false]) {
@@ -175,4 +175,52 @@ test("browser chat decodes split UTF-8 and supports buffered responses", async (
     assert.equal(result[0].chunk, "₹92");
     assert.equal(result[1].kind, "preview");
   }
+});
+test("interactive swap, refusal, high-value chat and order memory", async () => {
+  const t = await user(p);
+  const turn = async (message) =>
+    (await post("chat", { message }, t)).find((e) => e.cart);
+  const first = await turn("A light lunch");
+  const other = await turn("Swap it for something else");
+  assert.notEqual(first.cart.items[0].id, other.cart.items[0].id);
+  await turn("no");
+  assert.equal((await turn("yes")).kind, "clarify");
+  await turn("clear cart");
+  await post("add_to_cart", { dish_id: "D0001", quantity: 7 }, t);
+  assert.equal((await turn("preview")).kind, "preview");
+  assert.equal((await turn("yes")).kind, "reconfirm");
+  await assert.rejects(post("track_order", {}, t));
+  assert.equal((await turn("yes")).kind, "placed");
+  assert.equal((await turn("my usual from Chaat Hub 1")).cart.total, 2401);
+});
+test("seed integrity, filtered ETA, and profile replacement", async () => {
+  assert.equal(restaurants.length, 120);
+  assert.equal(dishes.length, 3000);
+  assert.equal(new Set(restaurants.map((r) => r.city)).size, 6);
+  const t = await user({
+    ...p,
+    lat: restaurants[0].lat,
+    lng: restaurants[0].lng,
+  });
+  const result = await post(
+    "search_restaurants",
+    {
+      restaurant_id: "R001",
+      cuisine: "South Indian",
+      veg: true,
+      max_price: 343,
+      min_rating: 4.5,
+      max_eta: 10,
+    },
+    t,
+  );
+  assert(
+    result.restaurants[0].dishes.some(
+      (d) => d.id === "D0001" && d.eta_minutes === 10,
+    ),
+  );
+  await post("add_to_cart", { dish_id: "D0001" }, t);
+  await post("profile", { ...p, address: "Test address", diet: "jain" }, t);
+  assert.equal((await post("view_cart", {}, t)).total, 0);
+  await assert.rejects(post("add_to_cart", { dish_id: "D0001" }, t));
 });

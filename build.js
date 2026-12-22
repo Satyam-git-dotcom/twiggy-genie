@@ -8,7 +8,7 @@ await build({
   target: "es2022",
   outfile: "dist/server/index.js",
   minify: true,
-  loader: { ".html": "text" },
+  loader: { ".html": "text", ".jpg": "binary" },
 });
 cpSync("drizzle", "dist/drizzle", { recursive: true });
 if (existsSync(".openai/hosting.json"))

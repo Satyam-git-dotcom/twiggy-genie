@@ -650,6 +650,139 @@
         transform: none !important;
       }
     }
+    #choices {
+      max-width: 540px;
+      gap: 12px;
+    }
+    #choices button {
+      padding: 8px;
+      overflow: hidden;
+      position: relative;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.25;
+    }
+    #choices small,
+    .disclaimer {
+      display: block;
+      font-size: 12px;
+      color: #746963;
+      font-weight: 400;
+      margin-top: 5px;
+    }
+    .disclaimer {
+      margin-top: 14px;
+    }
+    .photo {
+      background-image: url("/food.jpg");
+      background-size: 400% 400%;
+      background-repeat: no-repeat;
+      display: block;
+      width: 72px;
+      flex: 0 0 72px;
+      aspect-ratio: 1;
+      border-radius: 13px;
+      transition: transform 0.28s ease;
+    }
+    #choices button:hover .photo {
+      transform: scale(1.06);
+    }
+    .dish {
+      align-items: center;
+      gap: 10px;
+    }
+    .dish .photo {
+      width: 58px;
+      flex-basis: 58px;
+    }
+    .dish b:nth-child(2) {
+      flex: 1;
+    }
+    #cart small {
+      font-size: 13px;
+    }
+    .bot .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .bot .actions button {
+      padding: 8px 12px;
+      margin: 0;
+      font-size: 14px;
+    }
+    .bot .actions button:not(.approve) {
+      background: white;
+      color: #472d22;
+      border: 1px solid #ebd8c8;
+    }
+    .bot .actions button:hover {
+      background: #ffe3cf;
+      color: #793007;
+    }
+    .bot .actions button:disabled {
+      display: none;
+    }
+    .bot .actions:has(button:disabled) {
+      margin-top: 0;
+    }
+    .bot .photo {
+      float: left;
+      margin: 4px 14px 8px 0;
+    }
+    .bot .actions {
+      clear: both;
+    }
+    #intro {
+      width: 100%;
+    }
+    @media (max-height: 850px) {
+      #choices .photo {
+        width: 55px;
+        flex-basis: 55px;
+      }
+      #intro > svg {
+        height: 70px;
+      }
+      #choices button {
+        padding: 6px;
+      }
+    }
+    @media (max-width: 800px) {
+      #choices button {
+        font-size: 14px;
+        text-align: center;
+        gap: 6px;
+      }
+      #choices .photo {
+        width: 64px;
+        flex-basis: 64px;
+      }
+      #choices small {
+        margin-top: 2px;
+      }
+      #intro > svg {
+        height: 58px;
+      }
+      #intro p {
+        margin: 8px auto 12px;
+      }
+      .disclaimer {
+        margin: 9px auto;
+      }
+      #choices {
+        gap: 8px;
+      }
+    }
+    @media (max-height: 700px) {
+      #intro > svg {
+        display: none;
+      }
+      #choices small {
+        display: none;
+      }
+    }
   </style>
   <header>
     <strong class="logo">twiggy<span style="color: #262321">.</span></strong>
@@ -714,12 +847,24 @@
           <p>Tell me what you like, how much to spend and when to deliver.</p>
           <div id="choices">
             <button data-msg="Something spicy under ₹300 in 30 minutes">
-              <i>🌶️</i>Spicy under ₹300</button
-            ><button data-msg="A light lunch"><i>🥗</i>Light lunch</button
-            ><button data-msg="Dessert under ₹200">
-              <i>🍨</i>Something sweet</button
-            ><button data-msg="Surprise me"><i>🎲</i>Surprise me</button>
+              <span class="photo"></span
+              ><span>Spicy under ₹300<small>Within 30 min</small></span>
+            </button>
+            <button data-msg="A light lunch">
+              <span class="photo"></span
+              ><span>Light lunch<small>Easy on the budget</small></span>
+            </button>
+            <button data-msg="Dessert under ₹200">
+              <span class="photo"></span
+              ><span>Something sweet<small>Under ₹200</small></span>
+            </button>
+            <button id="season" data-msg="Surprise me">
+              <span class="photo"></span><span id="occasion">Surprise me</span>
+            </button>
           </div>
+          <small class="disclaimer"
+            >Illustrative photos · Your selection follows your profile</small
+          >
         </div>
       </div>
       <footer>
@@ -899,6 +1044,66 @@
         reader.releaseLock();
       }
     }
+    function tile(node, index) {
+      node.style.backgroundPosition =
+        ((index % 4) * 100) / 3 +
+        "% " +
+        (Math.floor(index / 4) * 100) / 3 +
+        "%";
+      node.setAttribute("aria-hidden", "true");
+    }
+    const categories = [
+      /paneer|manchurian/,
+      /salad|sprout|quinoa|bowl/,
+      /jamun|jalebi|halwa/,
+      /biryani/,
+      /dosa/,
+      /idli/,
+      /chaat|puri|bhel/,
+      /noodle/,
+      /bhaji|pav|dabeli/,
+      /lemon rice|khichdi|upma/,
+      /chicken|fish|prawn|curry|mutton/,
+      /dal|naan|chole|roti/,
+      /vada/,
+      /rasmalai|custard|kulfi|kheer|cream/,
+      /rice/,
+      /roll|wrap/,
+    ];
+    function foodTile(line, d) {
+      const photo = el(line, "", "span", "photo");
+      const i = categories.findIndex((r) =>
+        r.test(
+          d.name
+            .replace(/.*biryani/i, "biryani")
+            .replace(/.*roll/i, "roll")
+            .toLowerCase(),
+        ),
+      );
+      tile(photo, i < 0 ? 6 : i);
+      photo.title = "Illustrative food image";
+      line.prepend(photo);
+    }
+    document.querySelectorAll("#choices .photo").forEach(tile);
+    const hour = Number(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        hourCycle: "h23",
+      }).format(new Date()),
+    );
+    const [label, request, pic] =
+      hour >= 5 && hour < 11
+        ? ["Breakfast", "A light breakfast", 5]
+        : hour >= 11 && hour < 16
+          ? ["Lunch", "Recommend lunch", 3]
+          : hour >= 16 && hour < 19
+            ? ["Snack", "Something mild under ₹200", 6]
+            : ["Dinner", "Recommend dinner", 3];
+    $("season").dataset.msg = request;
+    $("occasion").textContent = label + " pick";
+    el($("occasion"), "Let Genie choose", "small");
+    tile($("season").querySelector(".photo"), pic);
     function button(parent, label, msg) {
       el(parent, label, "button").onclick = () => send(msg);
     }
@@ -927,6 +1132,7 @@
       el(box, c.restaurant, "div", "restaurant");
       for (const d of c.items) {
         const line = el(box, "", "div", "row dish");
+        foodTile(line, d);
         el(line, d.quantity + " × " + d.name, "b");
         el(line, "₹" + d.price * d.quantity, "b");
         el(
@@ -940,6 +1146,7 @@
           "small",
         );
       }
+      el(box, "Illustrative photos", "small");
       const total = el(box, "", "div", "line row total");
       el(total, "Total", "b");
       el(total, "₹" + c.total, "b");
@@ -993,6 +1200,7 @@
         summary = el(trace, "Checking options…", "summary"),
         answer = el($("feed"), "", "div", "bot");
       scrollEnd();
+      let current;
       let count = 0,
         kind,
         order;
@@ -1016,6 +1224,7 @@
           }
           if (e.cart) summary.textContent = count + " steps · View activity";
           if (e.cart) {
+            current = e.cart;
             cart(e.cart);
             kind = e.kind;
             order = e.order;
@@ -1027,15 +1236,38 @@
           speechSynthesis.speak(
             new SpeechSynthesisUtterance(answer.textContent),
           );
+        const single = current?.items.length === 1 ? current.items[0] : null;
+        const actions = el(answer, "", "div", "actions");
         if (["preview", "reconfirm"].includes(kind)) {
-          answer.append(document.createElement("br"));
+          if (single) foodTile(answer, single);
           button(
-            answer,
+            actions,
             kind === "preview" ? "Yes, confirm" : "Yes, approve total",
             "yes",
           );
-          button(answer, "No", "no");
+          actions.firstChild.className = "approve";
+          button(actions, "No", "no");
+          if (single && kind === "preview") {
+            if (single.quantity > 1) button(actions, "Just one", "Make it one");
+            else if (single.price * 2 <= current.budget)
+              button(actions, "Make it two", "Make it two");
+            if (single.spice_level > 0)
+              button(actions, "Less spicy", "Swap it for something less spicy");
+            button(actions, "Try another", "Swap it for something else");
+          }
+        } else if (kind === "placed") {
+          button(actions, "Track order", "Track my order");
+        } else if (current?.items.length) {
+          button(actions, "Review cart", "preview");
+          button(actions, "Clear cart", "clear cart");
+        } else if (
+          ["clarify", "refuse", "cleared", "cancelled"].includes(kind)
+        ) {
+          button(actions, "Something mild", "Something mild");
+          button(actions, "Spicy under ₹300", "Something spicy under ₹300");
+          button(actions, "Surprise me", "Surprise me");
         }
+        if (!actions.children.length) actions.remove();
         if (kind === "placed")
           api("events", { order_id: order.order_id }, (o) => {
             el(
