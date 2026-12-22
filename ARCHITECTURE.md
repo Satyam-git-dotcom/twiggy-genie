@@ -1,0 +1,37 @@
+# How an order moves through Twiggy
+
+The Node entry point adapts Express and SQLite to a Fetch handler. The Worker entry point runs the same handler against D1. The catalogue is a read-only JSON snapshot bundled into both. No external AI service receives the profile.
+
+```mermaid
+flowchart LR
+  Web[Genie UI] -->|POST chat, SSE| Planner[Intent parser]
+  Planner -->|JSON-RPC| MCP[SDK transport]
+  Client[External assistant] -->|Bearer + Streamable HTTP| MCP
+  MCP --> Tools[Zod validation and commerce]
+  REST[Commerce HTTP API] --> Tools
+  Tools --> Catalog[Restaurant and dish JSON]
+  Tools --> State[(SQLite or D1)]
+  State -->|Status events| Web
+```
+
+## Trust boundaries
+
+The API resolves an opaque 24-hour token by SHA-256 digest. Password hashes use PBKDF2-SHA256 with a random per-user UUID salt and 100,000 iterations. SQL values are bound parameters. An authenticated request loads only that user's state. The browser keeps its token in session storage. Signup and login create independent sessions. Logout revokes the current one.
+
+One versioned user record contains profile, cart quantities, pending approval, conversation constraints and order snapshots. Changes commit with an optimistic revision check. Two simultaneous approvals can read the same state but only one can commit. A failed chat turn discards all intermediate writes. For a larger service, split order history into indexed rows and use transactions for inventory and payments. The demo has no payment or actual delivery.
+
+## Why confirmation lives in code
+
+The commerce service issues a random, user-scoped, single-use ID with a five-minute deadline. Edits, profile changes and new previews invalidate it. Placement re-reads current catalogue prices and safety flags. Above ₹2,000 the first valid placement request replaces the ID with a second challenge. The next approval consumes it. The server can enforce sequencing and replay prevention. An external assistant must still obtain genuine human consent. Genie only submits its own pending preview on an affirmative turn.
+
+## Asking versus acting
+
+Genie parses catalogue phrases, amounts, quantities, delivery times and dietary exclusions. An unclear request or a missing edit target gets one question. An empty result gets a refusal. Valid candidates are ranked by rating then ETA, or by price for light or inexpensive requests. The agent calls the SDK handler in process using JSON-RPC with the authenticated state. This avoids a second network hop and keeps an entire turn atomic. The browser renders text, never restaurant HTML. Descriptions are excluded even from tool responses.
+
+Profile rules remain mandatory regardless of tool arguments. Jain requires both vegetarian and Jain-friendly flags. Eggetarian allows egg and veg. Dietary safety depends on supplied labels, which do not cover cross-contact. The seven supported allergens are peanut, tree_nut, egg, dairy, soy, gluten and shellfish. Unsupported profile allergens fail validation.
+
+ETA adds prep minutes to straight-line travel at 30 km/h using a local geographic approximation. A cart uses the slowest dish. Coordinates default to the mean of restaurant locations in the city. Typed address text is for display and is not geocoded. The dataset's is_open flag is authoritative. Simulator time advances every 15 seconds through PLACED, ACCEPTED, PREPARING, OUT_FOR_DELIVERY and DELIVERED. Cancellation is available in the first two stages. The event stream reads the latest state every two seconds and emits changes.
+
+## Operational limits
+
+This is a simulator. Before real traffic, add rate limits to token creation and login, session cleanup, stronger password cost tuning, independent catalogue verification, audit logging and bounded order retention. The deterministic parser can miss paraphrases and compound requests. Review the displayed cart. Speech recognition depends on browser support and may use the browser vendor's service.

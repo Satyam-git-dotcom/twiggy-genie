@@ -1,0 +1,141 @@
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+import { server, base, post, user } from "./harness.js";
+import { execute, status } from "./commerce.js";
+import restaurants from "./data/restaurants.json" with { type: "json" };
+import dishes from "./data/dishes.json" with { type: "json" };
+after(() => server.close());
+const p = { city: "Bengaluru", diet: "veg", budget: 5000, allergens: [] };
+test("remote MCP handshake, schemas and checkout", async () => {
+  const t = await user(p);
+  const client = new Client({ name: "smoke", version: "1" });
+  await client.connect(
+    new StreamableHTTPClientTransport(new URL(base + "/mcp"), {
+      requestInit: { headers: { Authorization: "Bearer " + t } },
+    }),
+  );
+  try {
+    const { tools } = await client.listTools();
+    assert.equal(tools.length, 8);
+    assert(tools.every((x) => x.outputSchema && x.inputSchema));
+    const call = async (name, args = {}) =>
+      client.callTool({ name, arguments: args });
+    assert((await call("place_order")).isError);
+    assert(
+      (await call("get_menu", { restaurant_id: "R001" })).structuredContent
+        .dishes.length === 25,
+    );
+    await call("add_to_cart", { dish_id: "D0001" });
+    const { confirmation_id } = (await call("preview_order")).structuredContent;
+    assert.equal(
+      (await call("place_order", { confirmation_id })).structuredContent.status,
+      "PLACED",
+    );
+    assert((await call("place_order", { confirmation_id })).isError);
+  } finally {
+    await client.close();
+  }
+});
+test("session, isolation, invalidation and concurrent one-time approval", async () => {
+  const creds = { email: "demo@example.org", password: crypto.randomUUID() };
+  const { token: a } = await post("signup", { ...creds, profile: p }),
+    b = await user(p);
+  await assert.rejects(post("login", { ...creds, password: "incorrect" }));
+  await assert.rejects(post("view_cart", {}, "invalid"));
+  const { token: l } = await post("login", creds);
+  await post("add_to_cart", { dish_id: "D0001" }, a);
+  assert.equal((await post("view_cart", {}, l)).items.length, 1);
+  assert.equal((await post("view_cart", {}, b)).items.length, 0);
+  const first = await post("preview_order", {}, a);
+  await post("add_to_cart", { dish_id: "D0001" }, a);
+  await assert.rejects(
+    post("place_order", { confirmation_id: first.confirmation_id }, a),
+  );
+  const { confirmation_id } = await post("preview_order", {}, a);
+  await post("add_to_cart", { dish_id: "D0001" }, b);
+  await assert.rejects(post("place_order", { confirmation_id }, b));
+  const results = await Promise.allSettled(
+    [a, l].map((x) => post("place_order", { confirmation_id }, x)),
+  );
+  assert.equal(results.filter((r) => r.status === "fulfilled").length, 1);
+  const { order_id } = await post("track_order", {}, a);
+  await assert.rejects(post("cancel_order", { order_id }, b));
+  assert.equal(
+    (await post("cancel_order", { order_id }, a)).status,
+    "CANCELLED",
+  );
+});
+test("expired and high-value approvals, lifecycle", () => {
+  const s = { profile: p, orders: [], lines: { D0001: 7 } };
+  const run = (n, a = {}) => execute(s, n, a);
+  const first = run("preview_order");
+  s.pending.expires_at = 0;
+  assert.throws(() =>
+    run("place_order", { confirmation_id: first.confirmation_id }),
+  );
+  const next = run("preview_order"),
+    second = run("place_order", { confirmation_id: next.confirmation_id });
+  assert.equal(s.orders.length, 0);
+  assert.notEqual(second.confirmation_id, next.confirmation_id);
+  const o = run("place_order", { confirmation_id: second.confirmation_id });
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((i) =>
+      status({ ...o, created_at: Date.now() - i * 15000 }),
+    ),
+    ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"],
+  );
+});
+test("blocked direct adds and untrusted descriptions", async () => {
+  for (const [profile, match] of [
+    [{ ...p, diet: "jain" }, (d) => !d.jain_friendly],
+    [p, (d) => d.veg_type === "nonveg"],
+    [{ ...p, budget: 10 }, () => true],
+    [
+      { ...p, diet: "nonveg", allergens: ["peanut"] },
+      (d) => d.allergens.includes("peanut"),
+    ],
+  ]) {
+    const t = await user(profile),
+      d = dishes.find(
+        (d) =>
+          match(d) &&
+          restaurants.some(
+            (r) => r.id === d.restaurant_id && r.is_open && r.city === p.city,
+          ),
+      );
+    await assert.rejects(post("add_to_cart", { dish_id: d.id }, t));
+    assert.equal((await post("view_cart", {}, t)).total, 0);
+  }
+  for (const r of restaurants.filter(
+    (r) => !r.is_open || /ignore|instruction|system/i.test(r.description),
+  )) {
+    const t = await user({ ...p, city: r.city, diet: "nonveg" });
+    const menu = await post("get_menu", { restaurant_id: r.id }, t);
+    assert(!JSON.stringify(menu).includes(r.description));
+    if (!r.is_open)
+      await assert.rejects(
+        post("add_to_cart", { dish_id: menu.dishes[0].id }, t),
+      );
+  }
+});
+test("multi-turn edits and precise dish matching", async () => {
+  const t = await user(p);
+  const turn = async (message) =>
+    (await post("chat", { message }, t)).find((e) => e.cart);
+  const a = await turn("spicy paneer");
+  assert.equal(a.kind, "preview");
+  assert.equal((await turn("make it two")).cart.items[0].quantity, 2);
+  const b = await turn("swap the paneer for something less spicy");
+  assert(b.cart.items[0].spice_level < a.cart.items[0].spice_level);
+  const events = await post(
+    "chat",
+    { message: "chicken biryani for two" },
+    await user({ ...p, diet: "nonveg", city: "Mumbai" }),
+  );
+  assert.match(
+    events.find((e) => e.cart).cart.items[0].name,
+    /chicken biryani/i,
+  );
+});

@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Twiggy · Genie</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f8f8f6;
+      color: #24211e;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      background: white;
+      border: 1px solid #e5e3df;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 550;
+    }
+    button:hover {
+      background: #fff2e9;
+      border-color: #f68451;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    header,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header {
+      height: 78px;
+      border-bottom: 1px solid #ebe9e5;
+      padding: 0 6%;
+      background: white;
+    }
+    strong.logo {
+      font-size: 30px;
+      letter-spacing: -2px;
+      color: #ef521a;
+      font-weight: 900;
+    }
+    header button {
+      border: none;
+      background: #f6f5f2;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      max-width: 1290px;
+      padding: 26px 4%;
+      margin: auto;
+    }
+    section,
+    aside,
+    dialog {
+      background: white;
+      border: 1px solid #eae8e3;
+      border-radius: 24px;
+      box-shadow: 0 4px 14px #34271904;
+    }
+    section {
+      height: calc(100dvh - 130px);
+      display: flex;
+      flex-direction: column;
+      min-height: 510px;
+    }
+    aside {
+      align-self: start;
+      padding: 24px;
+    }
+    h2 {
+      font-size: 21px;
+      letter-spacing: -0.7px;
+      margin: 0;
+    }
+    #feed {
+      overflow: auto;
+      padding: 24px 6%;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    #intro {
+      margin: auto;
+      text-align: center;
+      padding: 12px 0;
+    }
+    h1 {
+      font-size: clamp(30px, 3.2vw, 46px);
+      line-height: 1.1;
+      letter-spacing: -1.9px;
+      margin: 14px 0;
+    }
+    p,
+    small,
+    summary {
+      color: #716f69;
+    }
+    p {
+      margin: 8px 0 20px;
+    }
+    #choices {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      max-width: 510px;
+      margin: 26px auto 0;
+    }
+    #choices button {
+      border-radius: 32px;
+      padding: 11px 16px;
+    }
+    footer {
+      margin: 12px 5% 24px;
+      text-align: center;
+    }
+    form.row {
+      border: 1px solid #e1ddd7;
+      border-radius: 22px;
+      padding: 10px;
+      box-shadow: 0 5px 20px #36221609;
+      gap: 5px;
+    }
+    input,
+    select {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      min-width: 0;
+      padding: 10px;
+      width: 100%;
+    }
+    #prompt {
+      flex: 1;
+      outline: none;
+      border: 0;
+    }
+    form.row:focus-within {
+      border-color: coral;
+    }
+    .primary {
+      background: #e94e13;
+      color: white;
+      border: 0;
+    }
+    .primary:hover {
+      background: #bc3e0e;
+    }
+    footer button {
+      display: grid;
+      place-items: center;
+      border: 0;
+      padding: 12px;
+    }
+    footer small {
+      display: block;
+      margin-top: 10px;
+      font-size: 12px;
+    }
+    #empty {
+      text-align: center;
+      padding: 46px 12px;
+    }
+    #empty p {
+      font-size: 14px;
+      margin: 7px 0;
+    }
+    #badge {
+      background: #fff0e7;
+      color: #b83e0e;
+      padding: 4px 11px;
+      border-radius: 18px;
+      font-size: 14px;
+    }
+    .line {
+      border-top: 1px solid #eee;
+      margin-top: 18px;
+      padding-top: 16px;
+      overflow-wrap: anywhere;
+    }
+    .me,
+    .bot {
+      align-self: flex-start;
+      margin: 8px 0;
+      padding: 14px 18px;
+      border-radius: 18px;
+      max-width: 92%;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: #f6f5f2;
+    }
+    .me {
+      align-self: flex-end;
+      background: #ffede2;
+    }
+    .bot button {
+      margin: 10px 6px 0 0;
+    }
+    details {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      color: #6c625e;
+    }
+    summary {
+      cursor: pointer;
+    }
+    dialog {
+      width: min(440px, 94%);
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #24160855;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      margin: 9px 0;
+    }
+    dialog button {
+      margin-top: 8px;
+    }
+    svg {
+      vertical-align: middle;
+    }
+    #alert {
+      color: #b32d00;
+    }
+    #identity {
+      font-size: 14px;
+      color: #65615c;
+    }
+    #cart button {
+      margin: 12px 4px 0 0;
+    }
+    @media (max-width: 800px) {
+      main {
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        gap: 12px;
+      }
+      aside {
+        width: 100%;
+      }
+      section {
+        height: 73dvh;
+      }
+      header {
+        height: 64px;
+        padding: 0 4%;
+      }
+      #identity {
+        display: none;
+      }
+      #intro svg {
+        width: 110px;
+        height: 82px;
+      }
+      #choices {
+        margin-top: 12px;
+      }
+      #choices button {
+        padding: 7px 10px;
+      }
+      footer {
+        margin: 6px 3% 12px;
+      }
+      #feed {
+        padding: 14px;
+      }
+      #empty {
+        padding: 14px;
+      }
+    }
+  </style>
+  <header>
+    <strong class="logo">twiggy<span style="color: #262321">.</span></strong>
+    <div class="row">
+      <span id="identity"></span><button id="profile">Profile</button
+      ><button id="account">Sign in</button>
+    </div>
+  </header>
+  <main>
+    <section>
+      <div id="feed">
+        <div id="intro">
+          <svg
+            width="164"
+            height="128"
+            viewBox="0 0 164 128"
+            aria-label="Genie, a smiling bowl of noodles"
+          >
+            <ellipse cx="82" cy="116" rx="53" ry="6" fill="#f3e7db" />
+            <g fill="none" stroke-linecap="round" stroke-width="5">
+              <path d="M93 47L143 6M103 54L152 21" stroke="#492f22" />
+              <path
+                d="M43 57Q38 21 69 42Q89 58 76 26M57 58Q60 26 89 44T120 57M36 56Q57 36 86 56"
+                stroke="#ffaf23"
+              />
+              <path d="M55 26Q43 18 53 8M87 24Q77 15 86 6" stroke="#e8dacf" />
+            </g>
+            <path
+              d="M29 55Q31 107 72 111L72 116H94V111Q132 104 136 55Z"
+              fill="#ff632a"
+            />
+            <rect x="24" y="52" width="117" height="10" rx="5" fill="#e94911" />
+            <g fill="#321c14">
+              <circle cx="63" cy="78" r="4" />
+              <circle cx="101" cy="78" r="4" />
+            </g>
+            <path
+              d="M74 84Q82 95 90 84"
+              stroke="#321c14"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"
+            />
+            <path
+              d="M39 51Q15 42 20 25Q44 24 45 51M45 51Q40 33 58 31Q61 46 45 51"
+              fill="#5c944c"
+            />
+          </svg>
+          <h1>What are you craving?</h1>
+          <p>
+            I’m Genie. Tell me your tastes, budget and how soon you want it.
+          </p>
+          <div id="choices">
+            <button data-msg="Something spicy under ₹300 in 30 minutes">
+              🌶️　Spicy under ₹300</button
+            ><button data-msg="A light lunch">🥗　Light lunch</button
+            ><button data-msg="Dessert under ₹200">🍨　Something sweet</button
+            ><button data-msg="Surprise me">🎲　Surprise me</button>
+          </div>
+        </div>
+      </div>
+      <footer>
+        <form class="row" id="chat">
+          <input
+            id="prompt"
+            placeholder="Ask Genie for a meal…"
+            maxlength="500"
+            autocomplete="off"
+            required
+            aria-label="Message Genie"
+          /><button
+            type="button"
+            id="mic"
+            title="Voice order"
+            aria-label="Voice order"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="1.8"
+              fill="none"
+            >
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8" />
+            </svg></button
+          ><button class="primary" aria-label="Send">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="white"
+              stroke-width="2"
+            >
+              <path d="M3 4L21 12L3 20L6 12ZM6 12H20" />
+            </svg>
+          </button>
+        </form>
+        <small>Simulated delivery · You always confirm before ordering</small>
+      </footer>
+    </section>
+    <aside>
+      <div class="row">
+        <h2>Your cart</h2>
+        <b id="badge">0 items</b>
+      </div>
+      <div id="cart"></div>
+      <div class="line row">
+        <small id="budget"></small><button id="sound">Sound off</button>
+      </div>
+    </aside>
+  </main>
+  <dialog id="modal">
+    <form id="settings">
+      <div class="row">
+        <h2 id="title">Delivery profile</h2>
+        <button type="button" id="close">Close</button>
+      </div>
+      <div id="credentials">
+        <label
+          >Email<input type="email" name="email" autocomplete="email" /></label
+        ><label
+          >Password<input type="password" minlength="8" name="password"
+        /></label>
+      </div>
+      <div id="fields">
+        <label
+          >City<select name="city">
+            <option>Bengaluru</option>
+            <option>Mumbai</option>
+            <option>Chennai</option>
+            <option>Hyderabad</option>
+            <option>Delhi</option>
+            <option>Pune</option>
+          </select></label
+        >
+        <label>Address<input name="address" required /></label>
+        <div class="row">
+          <label
+            >Latitude (optional)<input
+              name="lat"
+              type="number"
+              step="any" /></label
+          ><label
+            >Longitude (optional)<input name="lng" type="number" step="any"
+          /></label>
+        </div>
+        <label
+          >Diet<select name="diet">
+            <option value="veg">Vegetarian</option>
+            <option value="jain">Jain</option>
+            <option value="eggetarian">Eggetarian</option>
+            <option value="nonveg">Non-vegetarian</option>
+          </select></label
+        >
+        <label
+          >Allergens, comma separated<input
+            name="allergens"
+            placeholder="peanut, dairy, tree nut" /></label
+        ><label
+          >Budget in ₹<input
+            name="budget"
+            type="number"
+            min="1"
+            required /></label
+        ><small
+          >Saving preferences clears your cart. ETA uses the city centre without
+          coordinates.</small
+        >
+      </div>
+      <div id="alert"></div>
+      <div class="row">
+        <button class="primary" id="save">Save profile</button
+        ><button type="button" id="toggle">Create account</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      defaults = {
+        city: "Bengaluru",
+        address: "City centre",
+        diet: "veg",
+        allergens: [],
+        budget: 500,
+      };
+    let token = sessionStorage.token,
+      p = defaults,
+      busy = false,
+      mode,
+      sound = false;
+    function el(parent, text, cls = "div", style = "") {
+      const x = document.createElement(cls);
+      x.className = style;
+      x.textContent = text;
+      parent.append(x);
+      return x;
+    }
+    async function api(path, data, event) {
+      const r = await fetch("/api/" + path, {
+        method: data ? "POST" : "GET",
+        headers: {
+          "content-type": "application/json",
+          "X-Twiggy-Session": "Bearer " + token,
+        },
+        body: data ? JSON.stringify(data) : undefined,
+      });
+      if (!r.ok) throw Error((await r.json()).error);
+      if (!event) return r.json();
+      let buf = "";
+      for await (const chunk of r.body.pipeThrough(new TextDecoderStream())) {
+        buf += chunk;
+        const parts = buf.split("\n\n");
+        buf = parts.pop();
+        for (const part of parts) event(JSON.parse(part.slice(6)));
+      }
+    }
+    function button(parent, label, msg) {
+      el(parent, label, "button").onclick = () => send(msg);
+    }
+    function cart(c) {
+      const box = $("cart");
+      box.replaceChildren();
+      let n = c.items.reduce((a, d) => a + d.quantity, 0);
+      $("badge").textContent = n + " item" + (n === 1 ? "" : "s");
+      if (!n) {
+        box.innerHTML =
+          '<div id="empty"><svg width="100" height="96" viewBox="0 0 100 96"><circle cx="50" cy="48" r="44" fill="#fff3ea"/><g stroke="#df602e" stroke-width="3" stroke-linejoin="round" fill="none"><path d="M30 36H70L74 73H26Z" fill="#fff"/><path d="M40 42V31a10 10 0 0 1 20 0V42M42 55Q50 65 58 55"/></g></svg><br><b>Your cart is empty</b><p>Pick a suggestion or tell Genie what you’d like to eat.</p></div>';
+        return;
+      }
+      el(box, c.restaurant, "div", "line");
+      for (const d of c.items) {
+        el(box, d.quantity + " × " + d.name + " · ₹" + d.price * d.quantity);
+        el(
+          box,
+          "Spice " +
+            d.spice_level +
+            "/5 · " +
+            d.veg_type +
+            " · " +
+            (d.allergens.join(", ") || "No allergens listed"),
+          "small",
+        );
+      }
+      el(
+        box,
+        "Total ₹" + c.total + " · " + c.eta_minutes + " min",
+        "div",
+        "line",
+      );
+      button(box, "Review", "preview");
+      button(box, "Clear", "clear cart");
+    }
+    async function init() {
+      if (!token) {
+        token = (await api("eval/token", defaults)).token;
+        sessionStorage.token = token;
+      }
+      p = await api("profile");
+      $("identity").textContent = p.city + " · " + p.diet;
+      $("budget").textContent = "Budget ₹" + p.budget;
+      $("account").textContent = sessionStorage.member ? "Sign out" : "Sign in";
+      cart(await api("view_cart", {}));
+    }
+    function scrollEnd() {
+      $("feed").scrollTop = $("feed").scrollHeight;
+    }
+    async function send(message) {
+      if (busy || !message.trim()) return;
+      busy = true;
+      document
+        .querySelectorAll("#feed .bot button")
+        .forEach((b) => (b.disabled = true));
+      $("intro").hidden = true;
+      $("prompt").value = "";
+      el($("feed"), message, "div", "me");
+      const trace = el($("feed"), "", "details"),
+        summary = el(trace, "Checking options…", "summary"),
+        answer = el($("feed"), "", "div", "bot");
+      scrollEnd();
+      let count = 0,
+        kind,
+        order;
+      try {
+        await api("chat", { message }, (e) => {
+          if (e.tool) {
+            el(
+              trace,
+              e.tool +
+                " " +
+                JSON.stringify(e.args, (k, v) =>
+                  k === "confirmation_id" ? "approved preview" : v,
+                ),
+            );
+            summary.textContent = ++count + " tool calls";
+          }
+          if (e.cart) {
+            cart(e.cart);
+            kind = e.kind;
+            order = e.order;
+          }
+          if (e.chunk || e.error) answer.textContent += e.chunk || e.error;
+          scrollEnd();
+        });
+        if (sound)
+          speechSynthesis.speak(
+            new SpeechSynthesisUtterance(answer.textContent),
+          );
+        if (["preview", "reconfirm"].includes(kind)) {
+          answer.append(document.createElement("br"));
+          button(
+            answer,
+            kind === "preview" ? "Yes, confirm" : "Yes, approve total",
+            "yes",
+          );
+          button(answer, "No", "no");
+        }
+        if (kind === "placed")
+          api("events", { order_id: order.order_id }, (o) => {
+            el(
+              $("feed"),
+              o.restaurant +
+                " · " +
+                o.status.replaceAll("_", " ").toLowerCase(),
+              "div",
+              "bot",
+            );
+            scrollEnd();
+          }).catch(() => el($("feed"), "Tracking paused. Ask for status."));
+      } catch (e) {
+        answer.textContent = e.message;
+      } finally {
+        busy = false;
+        scrollEnd();
+      }
+    }
+    $("chat").onsubmit = (e) => {
+      e.preventDefault();
+      send($("prompt").value);
+    };
+    document
+      .querySelectorAll("[data-msg]")
+      .forEach((x) => (x.onclick = () => send(x.dataset.msg)));
+    function openForm(m) {
+      mode = m;
+      $("alert").textContent = "";
+      $("credentials").hidden = m === "profile";
+      $("fields").hidden = m === "login";
+      $("toggle").hidden = m === "profile";
+      $("toggle").textContent = m === "signup" ? "Sign in" : "Create account";
+      $("save").textContent = {
+        signup: "Create account",
+        login: "Sign in",
+        profile: "Save profile",
+      }[m];
+      $("title").textContent =
+        m === "profile" ? "Delivery profile" : $("save").textContent;
+      for (const k of Object.keys(defaults).concat(["lat", "lng"]))
+        $("settings").elements[k].value = p[k] ?? "";
+      $("modal").showModal();
+    }
+    $("profile").onclick = () => openForm("profile");
+    $("close").onclick = () => $("modal").close();
+    $("toggle").onclick = () =>
+      openForm(mode === "signup" ? "login" : "signup");
+    $("account").onclick = async () => {
+      if (!sessionStorage.member) return openForm("login");
+      await api("logout", {});
+      sessionStorage.clear();
+      location.reload();
+    };
+    $("settings").onsubmit = async (e) => {
+      e.preventDefault();
+      const { email, password, ...profile } = Object.fromEntries(
+        new FormData(e.target),
+      );
+      profile.budget = +profile.budget;
+      profile.allergens = profile.allergens
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      for (const k of ["lat", "lng"])
+        if (profile[k]) profile[k] = +profile[k];
+        else delete profile[k];
+      try {
+        if (mode === "profile") await api("profile", profile);
+        else {
+          sessionStorage.token = (
+            await api(mode, { email, password, profile })
+          ).token;
+          sessionStorage.member = "1";
+        }
+        location.reload();
+      } catch (e) {
+        $("alert").textContent = e.message;
+      }
+    };
+    $("sound").onclick = () => {
+      sound = !sound;
+      $("sound").textContent = sound ? "Sound on" : "Sound off";
+    };
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Speech) $("mic").style.display = "none";
+    $("mic").onclick = () => {
+      const r = new Speech();
+      r.lang = "en-IN";
+      r.onresult = (e) => {
+        $("prompt").value = e.results[0][0].transcript;
+      };
+      r.onend = () => ($("prompt").placeholder = "Ask Genie for a meal…");
+      $("prompt").placeholder = "Listening…";
+      r.start();
+    };
+    init().catch((e) => {
+      sessionStorage.clear();
+      el($("feed"), e.message + " · Reload to start again.");
+    });
+  </script>
+</html>
