@@ -78,7 +78,7 @@ Supported diets are veg, nonveg, jain and eggetarian. Cities are Bengaluru, Mumb
 
 ## Reproducible checks
 
-`npm test` runs ten browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
+`npm test` runs twelve browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
 
 | Local measurement | Result |
 | --- | ---: |
@@ -110,3 +110,7 @@ The hosted demo passed the five-stage SSE lifecycle check. The exact hosted /mcp
 With OLLAMA_URL set to the local Ollama server, the 40-case run achieved 35/40, zero measured constraint violations, 4.525 average tool calls, 6,637 ms mean latency and US$0 in API charges. The five refusals matched the baseline. This is a hybrid run. Control turns use rules, and failures can fall back to rules. The evaluation does not count model invocations separately. The separate test:llm check requires a real Ollama response and confirmed that an indirect dessert request reached preview and required a separate approval.
 
 The SDK contract test passed against both standalone /mcp and the public /v1/mcp endpoint. MCP Inspector also returned the fresh cart on /v1/mcp. A bare origin with no /v1 prefix on Sites still cannot serve a third-party bearer at root /mcp. If the evaluator accepts only a hostname, deploy the standalone container on a dedicated origin before submission.
+
+## Owner dashboard
+
+Open /admin from the public app. The private dashboard uses the Site owner's ChatGPT sign-in. Twiggy customer credentials have no admin rights. Select a registered email to inspect account events, unexpired sessions and simulated orders. Refresh for a current snapshot. The event log starts at migration 0001. Existing sessions only have expiration timestamps. No historical login times are inferred.

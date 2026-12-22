@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Twiggy · Owner dashboard</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #292422;
+      background: #f8f7f4;
+      font:
+        16px/1.5 system-ui,
+        sans-serif;
+    }
+    header,
+    main {
+      max-width: 1120px;
+      margin: auto;
+      padding: 22px 4%;
+    }
+    header,
+    .bar,
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .bar {
+      justify-content: space-between;
+    }
+    header strong {
+      font-size: 28px;
+      letter-spacing: -2px;
+      color: #df4813;
+    }
+    header span {
+      background: #fff0de;
+      color: #88350d;
+      padding: 6px 14px;
+      border-radius: 30px;
+      font-size: 14px;
+    }
+    h1 {
+      letter-spacing: -1.6px;
+      font-size: 36px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 20px;
+      overflow-wrap: anywhere;
+      margin: 0 0 15px;
+    }
+    p,
+    small {
+      color: #69625c;
+    }
+    button,
+    input {
+      font: inherit;
+      padding: 10px 15px;
+      border-radius: 12px;
+      border: 1px solid #e4dfd9;
+      background: white;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+    }
+    button:hover {
+      background: #fff3e9;
+    }
+    button[aria-pressed="true"],
+    #refresh {
+      background: #302621;
+      color: white;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    input {
+      width: min(100%, 380px);
+    }
+    section {
+      background: white;
+      border: 1px solid #ebe6df;
+      border-radius: 20px;
+      margin: 18px 0;
+      padding: 20px;
+      overflow: auto;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      font-size: 15px;
+    }
+    td,
+    th {
+      text-align: left;
+      padding: 14px 10px;
+      border-bottom: 1px solid #eee8e3;
+      vertical-align: top;
+    }
+    th {
+      font-size: 14px;
+      color: #77695d;
+    }
+    td button {
+      padding: 0;
+      border: 0;
+      color: #b63805;
+      text-align: left;
+      font-weight: 600;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .tabs {
+      margin-bottom: 10px;
+    }
+    .tabs button {
+      font-size: 14px;
+    }
+    #notice {
+      min-height: 24px;
+    }
+    #detail:empty {
+      display: none;
+    }
+    #detail {
+      scroll-margin-top: 15px;
+    }
+    #pages {
+      justify-content: flex-end;
+    }
+    #pages[hidden] {
+      display: none;
+    }
+    a {
+      color: #ac380f;
+    }
+    small {
+      font-size: 14px;
+    }
+    @media (max-width: 600px) {
+      section {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 29px;
+      }
+      td,
+      th {
+        padding: 10px 7px;
+      }
+      .tabs {
+        gap: 6px;
+      }
+      .tabs button {
+        padding: 7px;
+      }
+    }
+  </style>
+  <header><strong>twiggy.</strong><span>Owner only</span></header>
+  <main>
+    <div class="bar">
+      <h1>Registered users</h1>
+      <button id="refresh">Refresh</button>
+    </div>
+    <p>
+      Choose an email to view account activity and orders. All times are in
+      India Standard Time.
+    </p>
+    <div class="bar">
+      <input
+        type="search"
+        id="filter"
+        aria-label="Filter this page by email"
+        placeholder="Filter this page by email"
+      /><small id="notice" role="status"></small>
+    </div>
+    <section id="accounts"></section>
+    <div class="bar" id="pages" hidden>
+      <button id="prev">Previous</button><span id="page"></span
+      ><button id="next">Next</button>
+    </div>
+    <section id="detail"></section>
+    <small
+      >Guest and evaluation accounts are excluded. Login history starts with
+      dashboard activation. Active sessions are unexpired credentials and do not
+      indicate live presence.</small
+    >
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      date = (n) =>
+        new Date(n).toLocaleString("en-IN", {
+          dateStyle: "medium",
+          timeStyle: "medium",
+          timeZone: "Asia/Kolkata",
+        });
+    let data = [],
+      page = 0,
+      selection = "",
+      tab = 0;
+    function add(parent, tag, text) {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      parent.append(node);
+      return node;
+    }
+    function table(parent, columns, rows) {
+      if (!rows.length) {
+        add(parent, "p", "No records to display.");
+        return;
+      }
+      const t = add(parent, "table", ""),
+        head = add(t, "tr", "");
+      columns.forEach((c) => add(head, "th", c));
+      for (const row of rows) {
+        const tr = add(t, "tr", "");
+        for (const val of row) {
+          const cell = add(tr, "td", "");
+          if (typeof val === "function") val(cell);
+          else cell.textContent = val;
+        }
+      }
+    }
+    function details(u) {
+      const d = $("detail");
+      d.replaceChildren();
+      if (!u) return;
+      add(d, "h2", u.email);
+      const tabs = add(d, "div", "");
+      tabs.className = "tabs";
+      ["Login history", "Active sessions", "Orders"].forEach((v, i) => {
+        const b = add(tabs, "button", v);
+        b.setAttribute("aria-pressed", String(i === tab));
+        b.onclick = () => {
+          tab = i;
+          details(u);
+        };
+      });
+      if (tab === 0)
+        table(
+          d,
+          ["Event", "Time (IST)"],
+          u.history.map((e) => [
+            {
+              signup: "Account created",
+              login: "Signed in",
+              logout: "Signed out",
+            }[e.kind],
+            date(e.at),
+          ]),
+        );
+      if (tab === 1)
+        table(
+          d,
+          ["Session", "Expires (IST)"],
+          u.active.map((e, i) => ["Session " + (i + 1), date(e)]),
+        );
+      if (tab === 2)
+        table(
+          d,
+          ["Order", "Items", "Total", "Status"],
+          u.orders.map((o) => [
+            (cell) => {
+              add(cell, "b", o.restaurant);
+              add(cell, "div", date(o.at));
+              add(cell, "small", o.id);
+            },
+            o.items.map((i) => i.quantity + " × " + i.name).join(", "),
+            "₹" + o.total,
+            o.status.replaceAll("_", " "),
+          ]),
+        );
+    }
+    function render() {
+      const list = data.filter((u) =>
+        u.email.toLowerCase().includes($("filter").value.toLowerCase().trim()),
+      );
+      $("accounts").replaceChildren();
+      table(
+        $("accounts"),
+        ["Email", "Last recorded sign-in", "Active sessions", "Orders"],
+        list.map((u) => {
+          const event = u.history.find(
+            (e) => e.kind === "signup" || e.kind === "login",
+          );
+          return [
+            (cell) => {
+              add(cell, "button", u.email).onclick = () => {
+                selection = u.email;
+                tab = 0;
+                details(u);
+                $("detail").scrollIntoView({ block: "nearest" });
+              };
+            },
+            event ? date(event.at) : "No recorded sign-in",
+            u.active.length,
+            u.orders.length,
+          ];
+        }),
+      );
+      details(list.find((u) => u.email === selection));
+    }
+    async function load() {
+      $("refresh").disabled = true;
+      $("pages").hidden = true;
+      $("notice").textContent = "Loading…";
+      data = [];
+      $("accounts").replaceChildren();
+      details();
+      try {
+        const r = await fetch("/report", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-admin-read": "1" },
+          body: JSON.stringify({ page }),
+          cache: "no-store",
+        });
+        if (!r.ok) throw Error();
+        const result = await r.json();
+        data = result.users;
+        $("notice").textContent = "Updated " + date(result.now);
+        $("page").textContent = "Page " + (page + 1);
+        $("prev").disabled = !page;
+        $("next").disabled = !result.more;
+        $("pages").hidden = !page && !result.more;
+        render();
+      } catch {
+        $("notice").textContent =
+          "Unable to load. Sign in as the Site owner and retry.";
+      } finally {
+        $("refresh").disabled = false;
+      }
+    }
+    $("refresh").onclick = load;
+    $("filter").oninput = render;
+    $("prev").onclick = () => {
+      page--;
+      load();
+    };
+    $("next").onclick = () => {
+      page++;
+      load();
+    };
+    window.addEventListener("pagehide", () => {
+      data = [];
+      selection = "";
+      $("accounts").replaceChildren();
+      details();
+    });
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) load();
+    });
+    load();
+  </script>
+</html>

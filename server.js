@@ -1,3 +1,4 @@
+import { audit } from "./audit.js";
 import { plan } from "./planner.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { WebStandardStreamableHTTPServerTransport as Transport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
@@ -82,6 +83,18 @@ export async function handle(req, db, html, config = {}) {
     path = route === "/mcp/" || route === "/api/mcp" ? "/mcp" : route,
     sql = (q, ...params) => db.prepare(q).bind(...params);
   try {
+    if (path === "/admin")
+      return Response.redirect(
+        "https://twiggy-admin-sv26.freshazalea1.chatgpt.site/",
+        302,
+      );
+    if (path === "/internal/account-report") {
+      try {
+        return await audit(req, db, config.ADMIN_DIGEST, digest);
+      } catch {
+        return Response.json({ error: "Report unavailable" }, { status: 503 });
+      }
+    }
     if (path === "/")
       return new Response(html, {
         headers: {
@@ -138,6 +151,13 @@ export async function handle(req, db, html, config = {}) {
         id,
         Date.now() + 86400000,
       ).run();
+      if (!test)
+        await sql(
+          "INSERT INTO account_events(owner,kind,occurred) VALUES(?,?,?)",
+          id,
+          path === "/api/login" ? "login" : "signup",
+          Date.now(),
+        ).run();
       return json({ token });
     }
     const token = (
@@ -184,6 +204,11 @@ export async function handle(req, db, html, config = {}) {
     if (path === "/mcp") return await mcp(req, commit);
     if (path === "/api/logout") {
       await sql("DELETE FROM sessions WHERE digest=?", key).run();
+      await sql(
+        "INSERT INTO account_events(owner,kind,occurred) SELECT id,'logout',? FROM users WHERE id=? AND email IS NOT NULL",
+        Date.now(),
+        row.id,
+      ).run();
       return json({ ok: true });
     }
     if (path === "/api/profile") {

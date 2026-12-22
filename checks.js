@@ -283,3 +283,60 @@ test("planner proposals cannot submit orders or bypass diet", async () => {
   assert(!attack.some((e) => e.tool === "place_order"));
   await assert.rejects(post("track_order", {}, t));
 });
+test("owner report excludes guests, credentials and private profile data", async () => {
+  const { createHash, randomBytes } = await import("node:crypto");
+  const key = randomBytes(48).toString("hex");
+  const report = async (headers = {}) =>
+    fetch(base + "/internal/account-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: "{}",
+    });
+  const auth = { "x-twiggy-admin": key };
+  assert.equal((await report(auth)).status, 403);
+  process.env.ADMIN_DIGEST = createHash("sha256").update(key).digest("hex");
+  try {
+    const creds = { email: "audit@example.org", password: crypto.randomUUID() };
+    const { token } = await post("signup", {
+      ...creds,
+      profile: { ...p, address: "secret place" },
+    });
+    const other = await post("login", creds);
+    await post("logout", {}, other.token);
+    await post("add_to_cart", { dish_id: "D0001" }, token);
+    const { confirmation_id } = await post("preview_order", {}, token);
+    await post("place_order", { confirmation_id }, token);
+    assert.equal(
+      (
+        await report({
+          Authorization: "Bearer " + token,
+          "oai-authenticated-user-email": creds.email,
+        })
+      ).status,
+      403,
+    );
+    assert.equal(
+      (await report({ "x-twiggy-admin": "x".repeat(96) })).status,
+      403,
+    );
+    const r = await report(auth);
+    assert.equal(r.status, 200);
+    const data = await r.json();
+    assert(data.users.every((u) => u.email));
+    const account = data.users.find((u) => u.email === creds.email);
+    assert.equal(account.active.length, 1);
+    assert.equal(account.orders[0].total, 343);
+    assert.deepEqual(account.history.map((x) => x.kind).sort(), [
+      "login",
+      "logout",
+      "signup",
+    ]);
+    assert(!JSON.stringify(data).includes(token));
+    assert.doesNotMatch(
+      JSON.stringify(data),
+      /secret place|password|digest|allergens/,
+    );
+  } finally {
+    delete process.env.ADMIN_DIGEST;
+  }
+});

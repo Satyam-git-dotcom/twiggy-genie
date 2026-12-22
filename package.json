@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "Twiggy commerce, MCP and Genie chat",
   "scripts": {
-    "test": "node --test checks.js",
+    "test": "node --test checks.js admin-check.js",
     "start": "node local.js",
     "eval": "node eval.js",
     "build": "node build.js",

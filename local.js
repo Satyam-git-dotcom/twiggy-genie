@@ -6,6 +6,7 @@ import { handle } from "./server.js";
 const db = new DatabaseSync(process.env.DB_FILE || "twiggy.sqlite");
 if (!db.prepare("SELECT name FROM sqlite_master WHERE name='users'").get())
   db.exec(readFileSync("drizzle/0000.sql", "utf8"));
+db.exec(readFileSync("drizzle/0001.sql", "utf8"));
 const adapter = {
   prepare(q) {
     return {
@@ -13,6 +14,7 @@ const adapter = {
         const stmt = db.prepare(q);
         return {
           first: () => stmt.get(...params),
+          all: () => ({ results: stmt.all(...params) }),
           run: () => ({ meta: stmt.run(...params) }),
         };
       },
