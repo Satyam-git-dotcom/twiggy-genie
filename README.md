@@ -61,7 +61,7 @@ Supported diets are veg, nonveg, jain and eggetarian. Cities are Bengaluru, Mumb
 
 ## Reproducible checks
 
-`npm test` runs five integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
+`npm test` runs six browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
 
 | Local measurement | Result |
 | --- | ---: |

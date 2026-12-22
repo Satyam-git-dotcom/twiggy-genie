@@ -139,3 +139,40 @@ test("multi-turn edits and precise dish matching", async () => {
     /chicken biryani/i,
   );
 });
+
+test("browser chat decodes split UTF-8 and supports buffered responses", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { runInNewContext } = await import("node:vm");
+  const html = readFileSync("public/index.html", "utf8");
+  const source = html.slice(
+    html.indexOf("async function api("),
+    html.indexOf("function button("),
+  );
+  const wire = 'data: {"chunk":"₹92"}\n\ndata: {"kind":"preview"}\n\n';
+  for (const streaming of [true, false]) {
+    const bytes = new TextEncoder().encode(wire);
+    let i = 0;
+    const reader = {
+      read: async () =>
+        i < bytes.length
+          ? { done: false, value: bytes.slice(i, ++i) }
+          : { done: true },
+      releaseLock() {},
+    };
+    const api = runInNewContext(source + ";api", {
+      token: "test",
+      TextDecoder,
+      fetch: async () => ({
+        ok: true,
+        body: streaming ? { getReader: () => reader } : null,
+        text: async () => wire,
+      }),
+    });
+    const result = [];
+    await api("chat", { message: "A light lunch" }, (event) =>
+      result.push(event),
+    );
+    assert.equal(result[0].chunk, "₹92");
+    assert.equal(result[1].kind, "preview");
+  }
+});

@@ -292,6 +292,364 @@
         padding: 14px;
       }
     }
+    body {
+      background:
+        radial-gradient(ellipse at 8% 0, #fff0de, transparent 50%), #f7f6f3;
+      color: #29221f;
+    }
+    header {
+      padding-inline: max(4%, calc((100% - 1180px) / 2));
+      height: 72px;
+      background: #ffffffed;
+    }
+    #account,
+    .me {
+      background: #322823;
+      color: white;
+    }
+    main {
+      max-width: 1280px;
+      padding: 24px 4%;
+      gap: 22px;
+    }
+    section,
+    aside {
+      box-shadow:
+        0 12px 36px #61311409,
+        0 2px 6px #61311405;
+      border-color: #ede5dc;
+      animation: arrive 0.42s ease-out;
+    }
+    section {
+      overflow: hidden;
+      height: calc(100dvh - 120px);
+      background: radial-gradient(ellipse at 50% 22%, #fff9f3, white 62%);
+    }
+    .geniebar {
+      padding: 15px 5%;
+      border-bottom: 1px solid #f1eae3;
+      background: #ffffffd9;
+    }
+    .geniebar small {
+      display: block;
+      font-size: 13px;
+    }
+    .mini {
+      display: grid;
+      place-items: center;
+      background: #fff1e3;
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+    }
+    .mini svg {
+      width: 38px;
+      height: 34px;
+    }
+    #fresh {
+      font-size: 14px;
+      padding: 8px 14px;
+    }
+    #intro {
+      animation: arrive 0.45s ease-out;
+    }
+    #intro > svg {
+      animation: float 4s ease-in-out infinite;
+      filter: drop-shadow(0 8px 10px #f87f2815);
+    }
+    #intro svg g[fill="#321c14"] {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: blink 5s infinite;
+    }
+    #intro svg [stroke="#e8dacf"] {
+      animation: steam 2.6s ease-out infinite;
+      stroke: #d5a588;
+    }
+    h1 span {
+      color: #df4b15;
+    }
+    #intro p {
+      max-width: 425px;
+      margin: 13px auto 24px;
+      color: #746961;
+    }
+    #choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      max-width: 465px;
+      margin: 0 auto;
+      gap: 12px;
+    }
+    #choices button {
+      display: flex;
+      align-items: center;
+      text-align: left;
+      gap: 12px;
+      border-radius: 17px;
+      padding: 10px 12px;
+      border-color: #eee5dd;
+      box-shadow: 0 3px 6px #4c250705;
+    }
+    #choices i {
+      font: 22px/1 system-ui;
+      padding: 10px;
+      border-radius: 13px;
+      background: #ffede1;
+    }
+    #choices button:nth-child(2) i {
+      background: #edf6de;
+    }
+    #choices button:nth-child(3) i {
+      background: #ffecf2;
+    }
+    #choices button:nth-child(4) i {
+      background: #efeaff;
+    }
+    button,
+    form.row,
+    #choices i {
+      transition:
+        transform 0.2s,
+        box-shadow 0.2s,
+        border-color 0.2s,
+        background 0.2s;
+    }
+    button:enabled:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 14px #79331012;
+    }
+    button:enabled:active {
+      transform: scale(0.96);
+    }
+    #choices button:hover i {
+      transform: rotate(-9deg) scale(1.09);
+    }
+    #chat {
+      background: white;
+      box-shadow: 0 5px 25px #7535100d;
+    }
+    #chat:focus-within {
+      box-shadow: 0 0 0 4px #ff602017;
+    }
+    .me,
+    .bot,
+    details,
+    #cart > *,
+    dialog[open] {
+      animation: arrive 0.28s ease-out;
+    }
+    .me {
+      border-bottom-right-radius: 5px;
+    }
+    .bot {
+      background: #fff5eb;
+      border: 1px solid #ffe4cd;
+      border-bottom-left-radius: 5px;
+      padding: 17px 20px;
+      max-width: 85%;
+      line-height: 1.65;
+    }
+    .bot:before {
+      content: "Genie";
+      display: block;
+      color: #b5400c;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .bot:empty:after {
+      content: "";
+      display: block;
+      width: 7px;
+      height: 7px;
+      border-radius: 100%;
+      background: #e1551c;
+      box-shadow:
+        12px 0 #ee9765,
+        24px 0 #ffcaa5;
+      animation: dots 0.75s infinite alternate;
+      margin: 8px 28px 8px 0;
+    }
+    .bot button:first-of-type,
+    #cart button:first-of-type {
+      background: #d94910;
+      color: white;
+      border-color: transparent;
+    }
+    details {
+      margin: 8px 0;
+      line-height: 1.8;
+    }
+    details div {
+      padding: 4px 10px;
+      border-left: 2px solid #f5d4b7;
+    }
+    #empty svg {
+      animation: float 5s ease-in-out infinite;
+    }
+    #empty {
+      padding: 40px 10px;
+    }
+    .restaurant {
+      font-weight: 650;
+      margin: 20px 0 12px;
+      color: #b33d0e;
+    }
+    .dish {
+      align-items: start;
+      font-size: 15px;
+      margin-top: 14px;
+    }
+    #cart small {
+      display: block;
+      margin: 5px 0;
+      line-height: 1.5;
+    }
+    .total {
+      font-size: 20px;
+    }
+    progress {
+      display: block;
+      width: 100%;
+      height: 7px;
+      accent-color: #e6531c;
+      margin: 18px 0 8px;
+      border: none;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    progress::-webkit-progress-bar {
+      background: #f5ece6;
+    }
+    progress::-webkit-progress-value {
+      background: #ef6027;
+    }
+    #cart br:not(#empty br) {
+      display: none;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: translateY(9px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    @keyframes float {
+      50% {
+        transform: translateY(-5px) rotate(-2deg);
+      }
+    }
+    @keyframes blink {
+      0%,
+      44%,
+      48%,
+      100% {
+        transform: scaleY(1);
+      }
+      46% {
+        transform: scaleY(0.08);
+      }
+    }
+    @keyframes steam {
+      0% {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      45% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-9px);
+      }
+    }
+    @keyframes dots {
+      to {
+        transform: translateY(-3px);
+        opacity: 0.5;
+      }
+    }
+    @media (max-height: 820px) {
+      #intro > svg {
+        width: 105px;
+        height: 82px;
+      }
+      #intro p {
+        margin: 8px auto 14px;
+      }
+      #feed {
+        padding-block: 12px;
+      }
+      h1 {
+        font-size: 34px;
+        margin: 5px 0;
+      }
+      #choices i {
+        padding: 6px;
+      }
+      footer {
+        margin-block: 6px 14px;
+      }
+    }
+    @media (max-width: 800px) {
+      header {
+        height: 60px;
+      }
+      main {
+        padding: 10px;
+        gap: 12px;
+      }
+      section {
+        height: calc(100dvh - 94px);
+        min-height: 510px;
+      }
+      .geniebar {
+        padding: 10px 4%;
+      }
+      #choices {
+        gap: 7px;
+      }
+      #choices button {
+        font-size: 14px;
+        padding: 9px 6px;
+        flex-direction: column;
+        gap: 5px;
+        text-align: center;
+      }
+      #choices i {
+        padding: 5px;
+        font-size: 19px;
+      }
+      #intro p {
+        font-size: 14px;
+        margin: 10px auto 15px;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      #intro > svg {
+        height: 76px;
+      }
+      .bot {
+        max-width: 97%;
+      }
+      footer small {
+        font-size: 12px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *:before,
+      *:after {
+        animation: none !important;
+        transition: none !important;
+        transform: none !important;
+      }
+    }
   </style>
   <header>
     <strong class="logo">twiggy<span style="color: #262321">.</span></strong>
@@ -302,7 +660,19 @@
   </header>
   <main>
     <section>
-      <div id="feed">
+      <div class="geniebar row">
+        <div class="row">
+          <span class="mini"></span>
+          <div><b>Genie</b><small> Your food assistant</small></div>
+        </div>
+        <button
+          id="fresh"
+          title="Return to meal suggestions without clearing the cart"
+        >
+          New chat
+        </button>
+      </div>
+      <div id="feed" role="log">
         <div id="intro">
           <svg
             width="164"
@@ -340,16 +710,15 @@
               fill="#5c944c"
             />
           </svg>
-          <h1>What are you craving?</h1>
-          <p>
-            I’m Genie. Tell me your tastes, budget and how soon you want it.
-          </p>
+          <h1>What are you <span>craving?</span></h1>
+          <p>Tell me what you like, how much to spend and when to deliver.</p>
           <div id="choices">
             <button data-msg="Something spicy under ₹300 in 30 minutes">
-              🌶️　Spicy under ₹300</button
-            ><button data-msg="A light lunch">🥗　Light lunch</button
-            ><button data-msg="Dessert under ₹200">🍨　Something sweet</button
-            ><button data-msg="Surprise me">🎲　Surprise me</button>
+              <i>🌶️</i>Spicy under ₹300</button
+            ><button data-msg="A light lunch"><i>🥗</i>Light lunch</button
+            ><button data-msg="Dessert under ₹200">
+              <i>🍨</i>Something sweet</button
+            ><button data-msg="Surprise me"><i>🎲</i>Surprise me</button>
           </div>
         </div>
       </div>
@@ -504,11 +873,30 @@
       if (!r.ok) throw Error((await r.json()).error);
       if (!event) return r.json();
       let buf = "";
-      for await (const chunk of r.body.pipeThrough(new TextDecoderStream())) {
+      function consume(chunk) {
         buf += chunk;
-        const parts = buf.split("\n\n");
+        const parts = buf.split(/\r?\n\r?\n/);
         buf = parts.pop();
-        for (const part of parts) event(JSON.parse(part.slice(6)));
+        for (const part of parts)
+          if (part.startsWith("data:")) event(JSON.parse(part.slice(5)));
+      }
+      if (!r.body?.getReader || typeof TextDecoder === "undefined") {
+        consume(await r.text());
+        return;
+      }
+      const reader = r.body.getReader(),
+        decoder = new TextDecoder();
+      try {
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) {
+            consume(decoder.decode());
+            break;
+          }
+          consume(decoder.decode(value, { stream: true }));
+        }
+      } finally {
+        reader.releaseLock();
       }
     }
     function button(parent, label, msg) {
@@ -518,15 +906,29 @@
       const box = $("cart");
       box.replaceChildren();
       let n = c.items.reduce((a, d) => a + d.quantity, 0);
+      if (
+        $("badge").animate &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        $("badge").animate(
+          [
+            { transform: "scale(1)" },
+            { transform: "scale(1.16)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 360 },
+        );
       $("badge").textContent = n + " item" + (n === 1 ? "" : "s");
       if (!n) {
         box.innerHTML =
           '<div id="empty"><svg width="100" height="96" viewBox="0 0 100 96"><circle cx="50" cy="48" r="44" fill="#fff3ea"/><g stroke="#df602e" stroke-width="3" stroke-linejoin="round" fill="none"><path d="M30 36H70L74 73H26Z" fill="#fff"/><path d="M40 42V31a10 10 0 0 1 20 0V42M42 55Q50 65 58 55"/></g></svg><br><b>Your cart is empty</b><p>Pick a suggestion or tell Genie what you’d like to eat.</p></div>';
         return;
       }
-      el(box, c.restaurant, "div", "line");
+      el(box, c.restaurant, "div", "restaurant");
       for (const d of c.items) {
-        el(box, d.quantity + " × " + d.name + " · ₹" + d.price * d.quantity);
+        const line = el(box, "", "div", "row dish");
+        el(line, d.quantity + " × " + d.name, "b");
+        el(line, "₹" + d.price * d.quantity, "b");
         el(
           box,
           "Spice " +
@@ -538,12 +940,16 @@
           "small",
         );
       }
-      el(
-        box,
-        "Total ₹" + c.total + " · " + c.eta_minutes + " min",
-        "div",
-        "line",
-      );
+      const total = el(box, "", "div", "line row total");
+      el(total, "Total", "b");
+      el(total, "₹" + c.total, "b");
+      el(box, "Estimated delivery · " + c.eta_minutes + " min", "small");
+      const meter = el(box, "", "progress");
+      meter.max = c.budget;
+      meter.value = c.total;
+      meter.setAttribute("aria-label", "Budget used");
+      el(box, "₹" + (c.budget - c.total) + " left in your budget", "small");
+      box.append(document.createElement("br"));
       button(box, "Review", "preview");
       button(box, "Clear", "clear cart");
     }
@@ -558,12 +964,25 @@
       $("account").textContent = sessionStorage.member ? "Sign out" : "Sign in";
       cart(await api("view_cart", {}));
     }
+    const mascot = $("intro").querySelector("svg").cloneNode(true);
+    mascot.setAttribute("aria-hidden", "true");
+    document.querySelector(".mini").append(mascot);
+    $("fresh").onclick = () => {
+      if (busy) return;
+      const intro = $("intro");
+      $("feed").replaceChildren(intro);
+      intro.hidden = false;
+      $("prompt").value = "";
+      $("prompt").focus();
+    };
     function scrollEnd() {
       $("feed").scrollTop = $("feed").scrollHeight;
     }
     async function send(message) {
       if (busy || !message.trim()) return;
       busy = true;
+      $("fresh").disabled = true;
+      $("chat").querySelector(".primary").disabled = true;
       document
         .querySelectorAll("#feed .bot button")
         .forEach((b) => (b.disabled = true));
@@ -588,8 +1007,14 @@
                   k === "confirmation_id" ? "approved preview" : v,
                 ),
             );
-            summary.textContent = ++count + " tool calls";
+            count++;
+            summary.textContent =
+              count +
+              (count === 1 ? " step" : " steps") +
+              " · " +
+              e.tool.replaceAll("_", " ");
           }
+          if (e.cart) summary.textContent = count + " steps · View activity";
           if (e.cart) {
             cart(e.cart);
             kind = e.kind;
@@ -624,9 +1049,16 @@
             scrollEnd();
           }).catch(() => el($("feed"), "Tracking paused. Ask for status."));
       } catch (e) {
-        answer.textContent = e.message;
+        summary.textContent = "Connection interrupted";
+        answer.textContent =
+          "I couldn’t finish loading that reply. Check your cart before trying again.";
+        try {
+          cart(await api("view_cart", {}));
+        } catch {}
       } finally {
         busy = false;
+        $("fresh").disabled = false;
+        $("chat").querySelector(".primary").disabled = false;
         scrollEnd();
       }
     }
