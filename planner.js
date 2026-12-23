@@ -82,7 +82,10 @@ export async function plan(input, state, config = {}, browserPlan) {
           }),
         },
       );
-      if (!r.ok) throw Error("Gemini unavailable");
+      if (!r.ok) {
+        console.warn("Gemini status", r.status);
+        throw Error("Gemini unavailable");
+      }
       raw = JSON.parse(
         (await r.json()).candidates[0].content.parts
           .filter((p) => !p.thought)

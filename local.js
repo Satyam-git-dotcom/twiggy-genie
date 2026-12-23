@@ -28,14 +28,67 @@ function sqlite() {
 if (process.env.RENDER && !process.env.DATABASE_URL)
   throw Error("Render requires DATABASE_URL");
 const client = process.env.DATABASE_URL ? pool(process.env.DATABASE_URL) : null;
-if (client) await client.query(schema);
-const adapter = client ? postgres(client) : sqlite();
+if (client) {
+  try {
+    await client.query(schema);
+  } catch (e) {
+    console.error("Database connection failed", e.code || "configuration");
+    process.exit(1);
+  }
+}
+const phase = process.env.CUTOVER_PHASE;
+if (phase === "import") {
+  const { restore } = await import("./import-data.js");
+  const resp = await fetch(
+    "https://twiggy-genie-sv26.freshazalea1.chatgpt.site/internal/frozen-snapshot",
+    {
+      method: "POST",
+      headers: { "x-migration-key": process.env.MIGRATION_KEY },
+      redirect: "error",
+    },
+  );
+  if (!resp.ok) throw Error("Snapshot unavailable");
+  const c = await client.connect();
+  try {
+    console.log("Imported counts", await restore(c, await resp.json()));
+  } catch {
+    console.error("Import aborted");
+    process.exit(1);
+  } finally {
+    c.release();
+  }
+}
+if (phase === "stage") {
+  process.env.DB_FILE = ":memory:";
+  const { plan } = await import("./planner.js");
+  const result = await plan(
+    "I've got a sweet tooth",
+    { lines: {} },
+    process.env,
+  );
+  console.log(
+    "Planner preflight",
+    result.source,
+    result.intent,
+    result.text.includes("dessert"),
+  );
+}
+const adapter =
+  phase === "stage" ? sqlite() : client ? postgres(client) : sqlite();
 const app = express();
 app.get("/healthz", async (req, res) => {
   if (client) await client.query("SELECT 1");
   res.json({ ok: true });
 });
 app.use((req, res, next) => {
+  if (
+    phase === "stage" &&
+    !req.path.startsWith("/mcp") &&
+    !["/api/eval/token", "/api/chat", "/api/view_cart"].includes(req.path)
+  )
+    return res.sendStatus(503);
+  if (phase === "import") return res.sendStatus(503);
+
   if (
     process.env.FRONTEND_ORIGIN &&
     req.get("origin") === process.env.FRONTEND_ORIGIN &&
