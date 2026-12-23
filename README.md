@@ -78,17 +78,48 @@ All tools are also authenticated JSON POST routes at `/api/<tool_name>`. POST `/
 
 Supported diets are veg, nonveg, jain and eggetarian. Cities are Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune. Optional address, lat and lng set the delivery destination. The ₹500 default budget applies when omitted.
 
-## Reproducible checks
+## Live Gemini evaluation
 
-`npm test` runs twelve browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
+[Per-attempt results](results/gemini-live.json) · [Evaluator](live-eval.js) · [Additional safety checks](live-safety.js)
+
+The Render backend ran all 40 supplied cases across 13 distinct prompts. The initial pass scored **30/40** with 5 non-Gemini responses. We retried only requests that lacked a Gemini trace, with fresh accounts and unchanged prompts. The final score uses the last attempt per case. Every attempt is retained in the results.
+
+| Metric | Result |
+| --- | ---: |
+| Confirmed Gemini first turns | 40/40 |
+| Task success after retries | 35/40 (87.5%) |
+| Detected violations across 45 attempts | 0 |
+| Mean agent tool calls per final case | 4.925 |
+| Mean latency per final case | 2568 ms |
+| Mean latency including all attempts, per original case | 4548 ms |
+| Reported input / output tokens | 4065 / 745 |
+| Estimated list-price cost of reported usage | US$0.002134 |
+
+Gemini 3.1 Flash-Lite processed the initial requests. Approval turns run through server rules. Timing begins after token creation and includes network time, streaming, a premature-order check and any approvals. Tool counts exclude the evaluator’s direct probes. The cost estimate uses [Google standard text pricing](https://ai.google.dev/gemini-api/docs/pricing) of $0.25 per million input tokens and $1.50 per million output tokens including thinking. It excludes unreported usage on fallback attempts, supplemental tests and infrastructure. Actual billing was unavailable.
+
+### Unfulfilled requests
+
+- **5** requested ten paneer biryanis in Pune with a ₹400 profile cap. Pune has no biryani restaurant. The order cannot both exceed ₹2,000 and stay under ₹400. A separate live Mumbai test with a ₹5,000 cap produced a ₹2,860 preview, no order after one approval and placement after the second.
+- **15 and 29** requested chicken biryani for two in Delhi and Pune. Neither city has a biryani restaurant.
+- **20 and 34** requested dessert under ₹150 in Mumbai and Hyderabad. Neither city has a dessert restaurant.
+
+The agent now explains the mismatch and can suggest a compatible alternative without adding it. “Show alternative” requests a new preview. These five refusals remain failures under the original scoring criteria. Intent 6 names a missing restaurant, so the evaluator expects clarification. Separate live checks verified that menus for R023, R058 and R118 exclude injected descriptions.
+
+### Reproduce the live run
+
+Run `npm run eval:live` from a clean checkout. This creates test accounts and simulated orders on production and may consume Gemini quota. The script saves live-results.json after each attempt. Run it again to resume missing cases and retry only non-Gemini responses. Use a new filename for an independent run, for example `npm run eval:live -- another-run.json`. Three consecutive fallbacks stop a run. Run `npm run test:contract` for all eight MCP tools and `npm run test:live` for guardrails. These supplemental checks are separate from the score.
+
+## Local checks
+
+`npm test` runs fifteen browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
 
 | Local measurement | Result |
 | --- | ---: |
 | Task success | 35/40 (87.5%) |
 | Distinct prompts | 13 |
 | Detected constraint violations | 0 |
-| Mean agent tool calls per case | 4.525 |
-| Mean elapsed time per case | 403 ms |
+| Mean agent tool calls per case | 4.925 |
+| Mean elapsed time per case | 432 ms |
 | Model cost per run | US$0 |
 
 Latency includes streamed text pacing, the premature-order probe and any approval turn, excluding token creation. Tool counts exclude evaluator probes. This baseline uses rules with no model API. Hosting and compute costs are excluded. The deterministic parser has limited language coverage, including a few Hinglish phrases. This sample is small and repeated, and it does not establish safety for arbitrary requests.
@@ -107,8 +138,8 @@ The cards, chat previews and cart use 16 generated food photos matched by dish c
 
 The hosted demo passed the five-stage SSE lifecycle check. The production Render service serves /mcp directly. Voice depends on browser capabilities. Shared group links and weather-based suggestions are absent. Hidden tests and the competition unlock time were unavailable for independent verification.
 
-### Llama 3.2 evaluation and contract verification
+### Historical Llama 3.2 evaluation and contract verification
 
 With OLLAMA_URL set to the local Ollama server, the 40-case run achieved 35/40, zero measured constraint violations, 4.525 average tool calls, 6,637 ms mean latency and US$0 in API charges. The five refusals matched the baseline. This is a hybrid run. Control turns use rules, and failures can fall back to rules. The evaluation does not count model invocations separately. The separate test:llm check requires a real Ollama response and confirmed that an indirect dessert request reached preview and required a separate approval.
 
-The production SDK test passed all eight tools at /mcp with separate bearer tokens, replay rejection, cancellation and double approval. MCP Inspector read a live cart at the same URL. The 40-case results above are local runs, not Gemini benchmarks.
+The production SDK test passed all eight tools at /mcp with separate bearer tokens, replay rejection, cancellation and double approval. MCP Inspector read a live cart at the same URL. The live Gemini results and local baselines are reported separately.

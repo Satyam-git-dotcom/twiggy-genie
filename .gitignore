@@ -5,3 +5,4 @@ dist/
 .wrangler/
 .DS_Store
 frontend-dist/
+live-results.json

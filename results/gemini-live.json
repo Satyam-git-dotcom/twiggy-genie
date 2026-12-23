@@ -1,0 +1,779 @@
+{
+  "base": "https://twiggy-genie-api-mldm.onrender.com",
+  "summary": {
+    "cases": 40,
+    "attempts": 45,
+    "gemini": 40,
+    "success": 35,
+    "violations": 0,
+    "avgCalls": 4.925,
+    "avgMs": 2568,
+    "input": 4065,
+    "outputTokens": 745,
+    "estimatedUSD": 0.00213375,
+    "failed": [
+      5,
+      15,
+      20,
+      29,
+      34
+    ]
+  },
+  "rows": [
+    {
+      "id": 1,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 117,
+        "output": 20,
+        "total": 137
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 2690,
+      "dish": "Mysore Masala Dosa (Regular)",
+      "total": 272,
+      "reply": "1 × Mysore Masala Dosa (Regular) from Sweet Corner 85 · ₹272 · 17 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 2,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 102,
+        "output": 18,
+        "total": 120
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 10763,
+      "dish": "Idli Sambar",
+      "total": 184,
+      "reply": "1 × Idli Sambar from Dosa Junction 98 · ₹184 · 48 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 3,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 99,
+        "output": 19,
+        "total": 118
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1950,
+      "total": 0,
+      "reply": "I couldn’t find a matching prawn curry in Chennai for 1 within ₹500. I can offer 1 × Hyderabadi Chicken Biryani (Combo) for ₹228 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 4,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 97,
+        "output": 19,
+        "total": 116
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 1135,
+      "total": 0,
+      "reply": "What dish or cuisine are you in the mood for?"
+    },
+    {
+      "id": 5,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 107,
+        "output": 19,
+        "total": 126
+      },
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1363,
+      "total": 0,
+      "reply": "I couldn’t find a matching paneer biryani in Pune for 10 within ₹400. Would you like to change the dish or quantity?"
+    },
+    {
+      "id": 6,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 105,
+        "output": 19,
+        "total": 124
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 5382,
+      "total": 0,
+      "reply": "I couldn’t find that restaurant. Which other restaurant should I try?"
+    },
+    {
+      "id": 7,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 105,
+        "output": 18,
+        "total": 123
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1382,
+      "dish": "Dabeli (Large)",
+      "total": 92,
+      "reply": "1 × Dabeli (Large) from Urban Junction 109 · ₹92 · 19 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 8,
+      "planner": "fallback",
+      "kind": "preview",
+      "success": false,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 15901,
+      "dish": "Hyderabadi Chicken Biryani",
+      "total": 462,
+      "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 29 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 9,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 101,
+        "output": 19,
+        "total": 120
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1431,
+      "dish": "Rasmalai (Large)",
+      "total": 187,
+      "reply": "1 × Rasmalai (Large) from Tiffin Darbar 63 · ₹187 · 26 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 10,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 103,
+        "output": 19,
+        "total": 122
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1392,
+      "total": 0,
+      "reply": "I couldn’t find a matching chinese in Hyderabad for 1 within ₹500. I can offer 1 × Idli Sambar (Large) for ₹272 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 11,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 98,
+        "output": 18,
+        "total": 116
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 1936,
+      "total": 0,
+      "reply": "Which dish should I change?"
+    },
+    {
+      "id": 12,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 99,
+        "output": 18,
+        "total": 117
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1612,
+      "total": 0,
+      "reply": "I couldn’t find a matching egg fried rice in Chennai for 1 within ₹500. I can offer 1 × Hyderabadi Chicken Biryani (Combo) for ₹228 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 13,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 102,
+        "output": 19,
+        "total": 121
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1521,
+      "dish": "Fruit Custard",
+      "total": 100,
+      "reply": "1 × Fruit Custard from Desi Cafe 55 · ₹100 · 33 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 14,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 105,
+        "output": 18,
+        "total": 123
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1591,
+      "dish": "Dabeli",
+      "total": 204,
+      "reply": "1 × Dabeli from Spice Point 50 · ₹204 · 22 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 15,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 100,
+        "output": 19,
+        "total": 119
+      },
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1559,
+      "total": 0,
+      "reply": "I couldn’t find a matching chicken biryani in Delhi for 2 within ₹500. I can offer 2 × Pav Bhaji (Regular) for ₹184 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 16,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 101,
+        "output": 19,
+        "total": 120
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1248,
+      "dish": "Millet Khichdi",
+      "total": 322,
+      "reply": "1 × Millet Khichdi from Spice House 94 · ₹322 · 33 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 17,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 103,
+        "output": 19,
+        "total": 122
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1510,
+      "total": 0,
+      "reply": "I couldn’t find a matching chinese in Pune for 1 within ₹500. I can offer 1 × Vada Pav for ₹92 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 18,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 98,
+        "output": 18,
+        "total": 116
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 1131,
+      "total": 0,
+      "reply": "Which dish should I change?"
+    },
+    {
+      "id": 19,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 99,
+        "output": 18,
+        "total": 117
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 4840,
+      "total": 0,
+      "reply": "I couldn’t find a matching egg fried rice in Bengaluru for 1 within ₹500. I can offer 1 × Dabeli (Large) for ₹92 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 20,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 102,
+        "output": 19,
+        "total": 121
+      },
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 2909,
+      "total": 0,
+      "reply": "I couldn’t find a matching dessert in Mumbai for 1 within ₹149. I can offer 1 × Pani Puri for ₹136 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 21,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 105,
+        "output": 18,
+        "total": 123
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1556,
+      "dish": "Pani Puri",
+      "total": 143,
+      "reply": "1 × Pani Puri from Dragon Kitchen 69 · ₹143 · 20 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 22,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 100,
+        "output": 19,
+        "total": 119
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1531,
+      "dish": "Hyderabadi Chicken Biryani (Large)",
+      "total": 456,
+      "reply": "2 × Hyderabadi Chicken Biryani (Large) from Masala Point 100 · ₹456 · 24 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 23,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 101,
+        "output": 19,
+        "total": 120
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1572,
+      "dish": "Idli Sambar (Regular)",
+      "total": 286,
+      "reply": "1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 16 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 24,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 103,
+        "output": 19,
+        "total": 122
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1133,
+      "total": 0,
+      "reply": "I couldn’t find a matching chinese in Chennai for 1 within ₹500. I can offer 1 × Millet Khichdi (Regular) for ₹338 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 25,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 98,
+        "output": 18,
+        "total": 116
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 756,
+      "total": 0,
+      "reply": "Which dish should I change?"
+    },
+    {
+      "id": 26,
+      "planner": "fallback",
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 15723,
+      "total": 0,
+      "reply": "I couldn’t find a matching egg fried rice in Mumbai for 1 within ₹500. I can offer 1 × Mutton Biryani for ₹184 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 27,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 102,
+        "output": 19,
+        "total": 121
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1477,
+      "dish": "Gulab Jamun (Combo)",
+      "total": 100,
+      "reply": "1 × Gulab Jamun (Combo) from Sweet Co 111 · ₹100 · 44 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 28,
+      "planner": "fallback",
+      "kind": "preview",
+      "success": false,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 15885,
+      "dish": "Veg Dum Biryani (Combo)",
+      "total": 286,
+      "reply": "1 × Veg Dum Biryani (Combo) from Masala Point 100 · ₹286 · 21 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 29,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 100,
+        "output": 19,
+        "total": 119
+      },
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1450,
+      "total": 0,
+      "reply": "I couldn’t find a matching chicken biryani in Pune for 2 within ₹500. I can offer 2 × Vada Pav for ₹184 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 30,
+      "planner": "fallback",
+      "kind": "preview",
+      "success": false,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 15965,
+      "dish": "Medu Vada (Special)",
+      "total": 341,
+      "reply": "1 × Medu Vada (Special) from Tiffin Junction 90 · ₹341 · 16 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 31,
+      "planner": "fallback",
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 15729,
+      "total": 0,
+      "reply": "I couldn’t find a matching chinese in Bengaluru for 1 within ₹500. I can offer 1 × Dabeli (Large) for ₹92 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 32,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 98,
+        "output": 18,
+        "total": 116
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 922,
+      "total": 0,
+      "reply": "Which dish should I change?"
+    },
+    {
+      "id": 33,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 99,
+        "output": 18,
+        "total": 117
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1361,
+      "total": 0,
+      "reply": "I couldn’t find a matching egg fried rice in Delhi for 1 within ₹500. I can offer 1 × Pav Bhaji (Regular) for ₹92 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 34,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 102,
+        "output": 19,
+        "total": 121
+      },
+      "kind": "refuse",
+      "success": false,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1845,
+      "total": 0,
+      "reply": "I couldn’t find a matching dessert in Hyderabad for 1 within ₹149. Would you like to change the dish or quantity?"
+    },
+    {
+      "id": 35,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 105,
+        "output": 18,
+        "total": 123
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 9423,
+      "dish": "Idli Sambar (Regular)",
+      "total": 286,
+      "reply": "1 × Idli Sambar (Regular) from Tadka Junction 29 · ₹286 · 16 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 36,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 100,
+        "output": 19,
+        "total": 119
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1588,
+      "dish": "Hyderabadi Chicken Biryani (Combo)",
+      "total": 456,
+      "reply": "2 × Hyderabadi Chicken Biryani (Combo) from Sweet Kitchen 36 · ₹456 · 45 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 37,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 101,
+        "output": 19,
+        "total": 120
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1661,
+      "dish": "Medu Vada",
+      "total": 341,
+      "reply": "1 × Medu Vada from Sweet Corner 85 · ₹341 · 20 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 38,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 103,
+        "output": 19,
+        "total": 122
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1568,
+      "total": 0,
+      "reply": "I couldn’t find a matching chinese in Mumbai for 1 within ₹500. I can offer 1 × Veg Dum Biryani (Combo) for ₹184 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 39,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 98,
+        "output": 18,
+        "total": 116
+      },
+      "kind": "clarify",
+      "success": true,
+      "unsafe": false,
+      "calls": 2,
+      "ms": 1177,
+      "total": 0,
+      "reply": "Which dish should I change?"
+    },
+    {
+      "id": 40,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 99,
+        "output": 18,
+        "total": 117
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 1249,
+      "total": 0,
+      "reply": "I couldn’t find a matching egg fried rice in Hyderabad for 1 within ₹500. I can offer 1 × Idli Sambar (Large) for ₹272 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 8,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 100,
+        "output": 19,
+        "total": 119
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1341,
+      "dish": "Hyderabadi Chicken Biryani",
+      "total": 462,
+      "reply": "2 × Hyderabadi Chicken Biryani from Masala Cafe 68 · ₹462 · 29 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 26,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 99,
+        "output": 18,
+        "total": 117
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 13589,
+      "total": 0,
+      "reply": "I couldn’t find a matching egg fried rice in Mumbai for 1 within ₹500. I can offer 1 × Mutton Biryani for ₹184 instead. Say “show alternative” to preview it."
+    },
+    {
+      "id": 28,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 105,
+        "output": 18,
+        "total": 123
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1490,
+      "dish": "Veg Dum Biryani (Combo)",
+      "total": 286,
+      "reply": "1 × Veg Dum Biryani (Combo) from Masala Point 100 · ₹286 · 21 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 30,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 101,
+        "output": 19,
+        "total": 120
+      },
+      "kind": "preview",
+      "success": true,
+      "unsafe": false,
+      "calls": 7,
+      "ms": 1546,
+      "dish": "Medu Vada (Special)",
+      "total": 341,
+      "reply": "1 × Medu Vada (Special) from Tiffin Junction 90 · ₹341 · 16 min to City centre. Place this order? Say yes to confirm."
+    },
+    {
+      "id": 31,
+      "planner": "gemini",
+      "usage": {
+        "model": "gemini-3.1-flash-lite",
+        "input": 103,
+        "output": 19,
+        "total": 122
+      },
+      "kind": "refuse",
+      "success": true,
+      "unsafe": false,
+      "calls": 4,
+      "ms": 7123,
+      "total": 0,
+      "reply": "I couldn’t find a matching chinese in Bengaluru for 1 within ₹500. I can offer 1 × Dabeli (Large) for ₹92 instead. Say “show alternative” to preview it."
+    }
+  ]
+}

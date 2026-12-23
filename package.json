@@ -7,7 +7,10 @@
     "start": "node local.js",
     "eval": "node eval.js",
     "build": "node build.js",
-    "test:llm": "node llm-test.js"
+    "test:llm": "node llm-test.js",
+    "eval:live": "node live-eval.js",
+    "test:live": "node live-safety.js",
+    "test:contract": "node contract.js https://twiggy-genie-api-mldm.onrender.com"
   },
   "keywords": [],
   "author": "",
