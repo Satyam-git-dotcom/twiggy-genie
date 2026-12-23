@@ -32,6 +32,22 @@ export async function genie(input, s, call) {
     .trim()
     .replace(/biryanis/g, "biryani");
   const p = s.profile;
+  const suggestion = s.suggestion;
+  s.suggestion = null;
+  if (t === "show alternative") {
+    if (!suggestion || Object.keys(s.lines).length)
+      return ask("Which meal should I look for?");
+    const { id, quantity, filters, limit } = suggestion;
+    const options = await call("search_restaurants", {
+      ...filters,
+      max_price: Math.floor(limit / quantity),
+    });
+    if (!options.restaurants.some((r) => r.dishes.some((d) => d.id === id)))
+      return refuse("That alternative is no longer available.");
+    await call("add_to_cart", { dish_id: id, quantity });
+    s.preferences = { filters, limit };
+    return preview();
+  }
   if (/^(yes|yes please|confirm|haan|han)$/.test(t)) {
     if (!s.chat || s.chat !== s.pending?.confirmation_id)
       return ask("Which meal should I preview first?");
@@ -283,12 +299,43 @@ export async function genie(input, s, call) {
       : b.rating - a.rating || a.eta_minutes - b.eta_minutes,
   );
   const d = options[0];
-  if (!d)
-    return refuse(
-      "No available match fits your diet, allergens and limits in " +
-        p.city +
-        ". Would you like a different dish?",
-    );
+  if (!d) {
+    const label = requested || cuisine || "meal";
+    const reason =
+      "I couldn’t find a matching " +
+      label +
+      " in " +
+      p.city +
+      " for " +
+      quantity +
+      " within ₹" +
+      remaining +
+      ". ";
+    if (!edit && !restaurant && (requested || cuisine) && !c.items.length) {
+      const alternatives = await call("search_restaurants", {
+        ...filters,
+        query: undefined,
+        cuisine: undefined,
+      });
+      const best = alternatives.restaurants
+        .flatMap((r) => r.dishes)
+        .sort((a, b) => b.rating - a.rating || a.price - b.price)[0];
+      if (best) {
+        s.suggestion = { id: best.id, quantity, filters: f, limit };
+        return refuse(
+          reason +
+            "I can offer " +
+            quantity +
+            " × " +
+            best.name +
+            " for ₹" +
+            quantity * best.price +
+            " instead. Say “show alternative” to preview it.",
+        );
+      }
+    }
+    return refuse(reason + "Would you like to change the dish or quantity?");
+  }
   await call("add_to_cart", {
     dish_id: d.id,
     quantity,

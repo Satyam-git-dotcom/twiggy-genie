@@ -27,12 +27,13 @@ export async function plan(input, state, config = {}, browserPlan) {
   const fallback = { text: input, source: "rules" };
   // Approval, cancellation and order state are never inferred by a model.
   if (
-    /^(yes|no|confirm|haan|han|nahi|stop)\b|\b(preview|checkout|cancel|place order|track|status|remove|clear|swap|replace|make it|usual|reorder|again|instead|less spicy|milder|ignore|instructions)\b/i.test(
+    /^(yes|no|confirm|haan|han|nahi|stop)\b|\b(preview|show alternative|checkout|cancel|place order|track|status|remove|clear|swap|replace|usual|reorder|again|instead|less spicy|milder|ignore|instructions)\b/i.test(
       input,
     )
   )
     return fallback;
   try {
+    let usage;
     let raw = browserPlan,
       source = "browser";
     if (config.GEMINI_API_KEY) {
@@ -86,8 +87,17 @@ export async function plan(input, state, config = {}, browserPlan) {
         console.warn("Gemini status", r.status);
         throw Error("Gemini unavailable");
       }
+      const payload = await r.json();
+      const u = payload.usageMetadata;
+      if (u)
+        usage = {
+          model,
+          input: u.promptTokenCount,
+          output: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0),
+          total: u.totalTokenCount,
+        };
       raw = JSON.parse(
-        (await r.json()).candidates[0].content.parts
+        payload.candidates[0].content.parts
           .filter((p) => !p.thought)
           .map((p) => p.text)
           .join(""),
@@ -121,7 +131,8 @@ export async function plan(input, state, config = {}, browserPlan) {
     }
     if (!raw) return fallback;
     const result = planSchema.parse(raw);
-    const proposed = { ...fallback, source, intent: result.intent };
+    const proposed = { ...fallback, source, usage, intent: result.intent };
+    if (/\bmake it\b/i.test(input)) return proposed;
     if (result.intent === "search") {
       // Preserve every original constraint and only add allowlisted search terms.
       const terms = [
@@ -130,6 +141,9 @@ export async function plan(input, state, config = {}, browserPlan) {
       ].filter(Boolean);
       if (
         terms.length &&
+        !/\b(biryani|biryanis|chicken|dessert|prawn|egg|lunch|dinner|breakfast|from|something nice)\b/i.test(
+          input,
+        ) &&
         !/\b(no|avoid|without|allergic|free|exclude|vegan|keto)\b/i.test(input)
       )
         proposed.text = input + " " + terms.join(" ");

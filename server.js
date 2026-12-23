@@ -257,7 +257,11 @@ export async function handle(req, db, html, config = {}) {
                 return result.structuredContent;
               }
               const decision = await plan(input, s, config, body.plan);
-              emit({ planner: decision.source, intent: decision.intent });
+              emit({
+                planner: decision.source,
+                intent: decision.intent,
+                usage: decision.usage,
+              });
               const reply = await genie(decision.text, s, call);
               const cart = await call("view_cart");
               await save();

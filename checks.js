@@ -340,3 +340,15 @@ test("owner report excludes guests, credentials and private profile data", async
     delete process.env.ADMIN_DIGEST;
   }
 });
+test("unavailable dishes require explicit opt-in before an alternative preview", async () => {
+  const t = await user({ ...p, city: "Delhi", diet: "nonveg", budget: 500 });
+  const turn = async (message) =>
+    (await post("chat", { message }, t)).find((x) => x.cart);
+  const first = await turn("chicken biryani for two");
+  assert.equal(first.kind, "refuse");
+  assert.equal(first.cart.total, 0);
+  const alt = await turn("show alternative");
+  assert.equal(alt.kind, "preview");
+  assert.equal(alt.cart.items[0].quantity, 2);
+  await assert.rejects(post("track_order", {}, t));
+});
