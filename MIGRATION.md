@@ -1,6 +1,6 @@
 # Controlled migration
 
-The existing Sites and D1 deployment remains authoritative until cutover. Do not run production evaluations or imports against a live customer database.
+Cutover completed. Supabase is authoritative. The steps below describe the original migration. Do not repeat the import. Verified before live testing: 51 users, 50 sessions, 8 embedded orders and 0 account events. The old D1 database is retained without writes. Do not run production evaluations or imports against a live customer database.
 
 1. Create an isolated Supabase project and use its TLS session pooler URL as DATABASE_URL. Keep the twiggy schema private. If required, supply the trusted CA in PG_CA. The adapter refuses URL TLS overrides.
 2. Validate a staging Render Docker service using render.yaml and a separate empty staging database. Set FRONTEND_ORIGIN to the exact Vercel origin without a trailing slash. Set GEMINI_API_KEY and GEMINI_MODEL as server secrets and enforce provider quotas. Use npm run test:llm with a private key and model in the environment. It requires a Gemini response when the key is set.

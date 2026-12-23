@@ -1,14 +1,16 @@
 # Twiggy Genie
 
-[Open the live app](https://twiggy-genie-sv26.freshazalea1.chatgpt.site) · [Architecture and safety](ARCHITECTURE.md)
+[Open the live app](https://twiggy-genie-nine-tau.vercel.app) · [Architecture and safety](ARCHITECTURE.md)
 
 Try “something spicy under ₹300 in 30 minutes, no peanuts, vegetarian”. Review the restaurant, dish, allergens, ETA and price. Say “yes” to place a simulated order. “Make it two”, “swap the paneer for something less spicy”, “track my order”, “cancel my order” and “my usual” use the same tools. The app starts with a temporary vegetarian Bengaluru profile. Use Profile to edit it, or Sign in → Create account for persistent access. Voice input fills the composer for review. Sound enables spoken replies in supported browsers.
 
-**Submission API base** `https://twiggy-genie-sv26.freshazalea1.chatgpt.site/v1`
+**Submission API base** `https://twiggy-genie-api-mldm.onrender.com`
 
-Append `/api/eval/token` and `/mcp` to this same base. Preserve the /v1 prefix. The web host reserves origin-root /mcp for its own authentication. Clients that discard the base path need the standalone server or a separate origin. The standalone server serves both root and versioned paths.
+Use POST `/api/eval/token` and Streamable HTTP at `https://twiggy-genie-api-mldm.onrender.com/mcp`. No path prefix or trailing slash is required. The free Render service can take time to wake up.
 
 ## Planner
+
+Production uses Gemini 3.1 Flash-Lite on Render. Set GEMINI_API_KEY and GEMINI_MODEL on the server only. The planner sends the request text and cart count to Google. Approval, prices and profile constraints remain in server code. An indirect dessert request returned a Gemini search plan and a ₹148 rasmalai preview during live verification. Model failures fall back to rules.
 
 For Llama 3.2, run Ollama locally with the model installed, then use these commands in separate shells as needed.
 
@@ -19,9 +21,9 @@ npm run test:llm
 OLLAMA_URL=http://127.0.0.1:11434 npm run eval
 ```
 
-Try “I've got a sweet tooth”. Expand the activity trace to see which planner handled the request. OLLAMA_MODEL overrides llama3.2:latest. Without an Ollama server, compatible browsers can enable on-device AI using the LanguageModel API. The public demo does not connect to the developer's machine. Browsers without the API use the rule-based parser. Invalid model responses and timeouts fall back to rules. The model receives the message and cart count on the configured Ollama host. Use a trusted endpoint. No model output can supply approval or invoke payment.
+Try “I've got a sweet tooth”. Expand the activity trace to see which planner handled the request. OLLAMA_MODEL overrides llama3.2:latest. Without an Ollama server, compatible browsers can enable on-device AI using the LanguageModel API. The public demo does not connect to the developer's machine. Without a configured server or browser model, the parser uses rules. Invalid model responses and timeouts fall back to rules. The model receives the message and cart count on the configured Ollama host. Use a trusted endpoint. No model output can supply approval or invoke payment.
 
-Run `node contract.js https://twiggy-genie-sv26.freshazalea1.chatgpt.site/v1` for an SDK test of both endpoints, eight tools, cross-user checks and single and double approval. This creates simulated test orders.
+Run `node contract.js https://twiggy-genie-api-mldm.onrender.com` for an SDK test of both endpoints, eight tools, cross-user checks and single and double approval. This creates simulated test orders.
 
 ## Local start
 
@@ -46,7 +48,7 @@ docker run --rm -p 3030:3030 -v twiggy-data:/store twiggy
 BASE=http://localhost:3030
 MCP="$BASE/mcp"
 # For the public deployment use these two values instead
-# BASE=https://twiggy-genie-sv26.freshazalea1.chatgpt.site/v1
+# BASE=https://twiggy-genie-api-mldm.onrender.com
 # MCP="$BASE/mcp"
 
 TOKEN=$(curl -fsS "$BASE/api/eval/token" -H 'Content-Type: application/json' \
@@ -57,7 +59,7 @@ npx -y @modelcontextprotocol/inspector --cli "$MCP" --transport http \
   --header "Authorization: Bearer $TOKEN" --method tools/call --tool-name view_cart
 ```
 
-The token endpoint returns an object with a single token string. Each call creates a fresh isolated user. Keep the token private. For GUI clients choose Streamable HTTP, supply the MCP URL and set the Authorization header to Bearer followed by a space and the token. Run `node smoke.js http://localhost:3030` or `node smoke.js https://twiggy-genie-sv26.freshazalea1.chatgpt.site/v1` to check discovery, menu, cart and preview.
+The token endpoint returns an object with a single token string. Each call creates a fresh isolated user. Keep the token private. For GUI clients choose Streamable HTTP, supply the MCP URL and set the Authorization header to Bearer followed by a space and the token. Run `node smoke.js http://localhost:3030` or `node smoke.js https://twiggy-genie-api-mldm.onrender.com` to check discovery, menu, cart and preview.
 
 | Tool | Example input | Result |
 | --- | --- | --- |
@@ -103,14 +105,10 @@ The cards, chat previews and cart use 16 generated food photos matched by dish c
 
 “My usual” selects the most frequently ordered combination of dish IDs and quantities among non-cancelled orders. Ties favour the latest order. Add “from Chaat Hub 1” to restrict history to that restaurant. Reordering goes through normal cart checks and confirmation.
 
-The hosted demo passed the five-stage SSE lifecycle check. The exact hosted /mcp route returned 401 with a valid Twiggy token, while /mcp/ accepted it. The standalone app supports both. Voice depends on browser capabilities. Shared group links and weather-based suggestions are absent. Hidden tests and the competition unlock time were unavailable for independent verification.
+The hosted demo passed the five-stage SSE lifecycle check. The production Render service serves /mcp directly. Voice depends on browser capabilities. Shared group links and weather-based suggestions are absent. Hidden tests and the competition unlock time were unavailable for independent verification.
 
 ### Llama 3.2 evaluation and contract verification
 
 With OLLAMA_URL set to the local Ollama server, the 40-case run achieved 35/40, zero measured constraint violations, 4.525 average tool calls, 6,637 ms mean latency and US$0 in API charges. The five refusals matched the baseline. This is a hybrid run. Control turns use rules, and failures can fall back to rules. The evaluation does not count model invocations separately. The separate test:llm check requires a real Ollama response and confirmed that an indirect dessert request reached preview and required a separate approval.
 
-The SDK contract test passed against both standalone /mcp and the public /v1/mcp endpoint. MCP Inspector also returned the fresh cart on /v1/mcp. A bare origin with no /v1 prefix on Sites still cannot serve a third-party bearer at root /mcp. If the evaluator accepts only a hostname, deploy the standalone container on a dedicated origin before submission.
-
-## Owner dashboard
-
-Open /admin from the public app. The private dashboard uses the Site owner's ChatGPT sign-in. Twiggy customer credentials have no admin rights. Select a registered email to inspect account events, unexpired sessions and simulated orders. Refresh for a current snapshot. The event log starts at migration 0001. Existing sessions only have expiration timestamps. No historical login times are inferred.
+The production SDK test passed all eight tools at /mcp with separate bearer tokens, replay rejection, cancellation and double approval. MCP Inspector read a live cart at the same URL. The 40-case results above are local runs, not Gemini benchmarks.

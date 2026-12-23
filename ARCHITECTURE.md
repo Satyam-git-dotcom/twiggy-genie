@@ -1,6 +1,6 @@
 # How an order moves through Twiggy
 
-The Node entry point adapts Express and SQLite to a Fetch handler. The Worker entry point runs the same handler against D1. The catalogue is a read-only JSON snapshot bundled into both. An optional Ollama planner receives the message and cart count. The browser can instead classify text locally. Neither receives the stored profile or authentication token.
+Vercel serves the static frontend. Render runs Express and the MCP SDK at /mcp. Supabase PostgreSQL stores account and order state in the private twiggy schema. Local tests use SQLite and PGlite. The original D1 database is retained for recovery. The production Gemini planner receives the request text and cart count. The JSON catalogue remains bundled with the backend. The separate private admin Site reads its report from Render.
 
 ```mermaid
 flowchart LR
@@ -10,7 +10,7 @@ flowchart LR
   MCP --> Tools[Zod validation and commerce]
   REST[Commerce HTTP API] --> Tools
   Tools --> Catalog[Restaurant and dish JSON]
-  Tools --> State[(SQLite or D1)]
+  Tools --> State[(Supabase PostgreSQL)]
   State -->|Status events| Web
 ```
 
@@ -42,4 +42,4 @@ The planner proposes a constrained food category, spice preference or edit. Stri
 
 ## Owner-only reporting
 
-A separate private Site serves the read-only dashboard. Its Worker checks platform identity and the configured OWNER_EMAIL for every request, and checks origin and a custom header on report requests. Never expose this Worker on an origin that accepts untrusted identity headers. The server-only ADMIN_KEY authenticates the report request to the commerce Worker, which stores only ADMIN_DIGEST. Both sides fail closed if unconfigured. Credentials are configured with Sites secrets and excluded from the repository. The response uses no-store and projects only email, account events, session expiry times and order summaries. The account_events table records successful signup, login and explicit logout from deployment onward. Reports exclude guest and evaluation users.
+A separate private Site serves the read-only dashboard. Its Worker checks platform identity and the configured OWNER_EMAIL for every request, and checks origin and a custom header on report requests. Never expose this Worker on an origin that accepts untrusted identity headers. The server-only ADMIN_KEY authenticates the report request to the commerce backend, which stores only ADMIN_DIGEST. Both sides fail closed if unconfigured. Credentials are configured with Sites secrets and excluded from the repository. The response uses no-store and projects only email, account events, session expiry times and order summaries. The account_events table records successful signup, login and explicit logout from deployment onward. Reports exclude guest and evaluation users.
