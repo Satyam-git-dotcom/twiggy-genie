@@ -3,14 +3,15 @@
   "version": "1.0.0",
   "description": "Twiggy commerce, MCP and Genie chat",
   "scripts": {
-    "test": "node --test checks.js admin-check.js migration-check.js",
+    "test": "node --test checks.js admin-check.js migration-check.js bonus-check.js",
     "start": "node local.js",
     "eval": "node eval.js",
     "build": "node build.js",
     "test:llm": "node llm-test.js",
     "eval:live": "node live-eval.js",
     "test:live": "node live-safety.js",
-    "test:contract": "node contract.js https://twiggy-genie-api-mldm.onrender.com"
+    "test:contract": "node contract.js https://twiggy-genie-api-mldm.onrender.com",
+    "test:bonus:live": "node bonus-check.js https://twiggy-genie-api-mldm.onrender.com"
   },
   "keywords": [],
   "author": "",

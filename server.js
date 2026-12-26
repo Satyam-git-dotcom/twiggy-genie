@@ -1,3 +1,5 @@
+import { groupOrder } from "./group.js";
+import { interpret, localReply } from "./language.js";
 import { audit } from "./audit.js";
 import { plan } from "./planner.js";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -202,6 +204,8 @@ export async function handle(req, db, html, config = {}) {
       await save();
       return out;
     }
+    if (path === "/api/group")
+      return json(await groupOrder(body, { s, row, sql, save, digest }));
     if (path === "/mcp") return await mcp(req, commit);
     if (path === "/api/logout") {
       await sql("DELETE FROM sessions WHERE digest=?", key).run();
@@ -216,6 +220,7 @@ export async function handle(req, db, html, config = {}) {
       if (req.method === "POST") {
         s.profile = profile.parse(body);
         s.lines = {};
+        delete s.group;
         s.pending = s.chat = s.preferences = null;
         await save();
       }
@@ -256,7 +261,8 @@ export async function handle(req, db, html, config = {}) {
                 );
                 return result.structuredContent;
               }
-              const decision = await plan(input, s, config, body.plan);
+              const translated = interpret(input);
+              const decision = await plan(translated, s, config, body.plan);
               emit({
                 planner: decision.source,
                 intent: decision.intent,
@@ -266,7 +272,13 @@ export async function handle(req, db, html, config = {}) {
               const cart = await call("view_cart");
               await save();
               emit({ cart, kind: reply.kind, order: reply.order });
-              for (const chunk of reply.text.match(/\S+\s*/g) || []) {
+              for (const chunk of localReply(
+                reply,
+                body.language === "hi" ||
+                  /[अ-ह]|\b(kuch|haan|dikhao|chahiye|karo|mujhe|mat|andar)\b/i.test(
+                    input,
+                  ),
+              ).match(/\S+\s*/g) || []) {
                 emit({ chunk });
                 await new Promise((resolve) => setTimeout(resolve, 14));
               }

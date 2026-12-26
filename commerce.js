@@ -297,6 +297,8 @@ export function execute(s, name, args) {
         q + (a.mode === "set" ? 0 : lines[a.dish_id] || 0),
       );
     const result = read(lines);
+    if (s.group && result.items[0]?.restaurant_id !== s.group.restaurant)
+      delete s.group;
     s.lines = lines;
     s.pending = null;
     s.chat = null;
@@ -328,6 +330,7 @@ export function execute(s, name, args) {
     created_at: Date.now(),
     status: "PLACED",
   };
+  delete s.group;
   s.orders.unshift(o);
   s.lines = {};
   s.chat = s.pending = null;
