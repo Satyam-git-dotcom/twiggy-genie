@@ -428,84 +428,174 @@ window.addEventListener("genie-reply", ({ detail: { text, kind } }) => {
   speechSynthesis.speak(speech);
 });
 
-// The same ordering UI has five presentation modes. Keep chat and cart mounted.
-const looks = [
-  ["kitchen", "Home kitchen", "Fraunces", "What are you", "craving?"],
-  ["chai", "Midnight chai", "Playfair", "Still", "hungry?"],
-  ["canteen", "Canteen", "Baloo", "Kya khana", "hai?"],
-  ["press", "Sunday press", "Bitter", "What’s on", "the menu?"],
-  ["pixel", "Tiffin club", "Space", "Pick your", "next bite."],
-];
-const reduce = matchMedia("(prefers-reduced-motion: reduce)");
-let tween, anim, frameTimer;
-const running = () =>
-  !reduce.matches && localStorage.motion !== "off" && !document.hidden;
-function starAnimation() {
-  // A small original Lottie composition, played as a single accent on entry.
-  const key = (t, s) => ({
-    t,
-    s: [s, s, 100],
-    i: { x: [0.5], y: [1] },
-    o: { x: [0.4], y: [0] },
-  });
-  return {
-    v: "5.9.0",
-    fr: 30,
-    ip: 0,
-    op: 84,
-    w: 80,
-    h: 80,
-    layers: [
-      {
-        ty: 4,
-        ind: 1,
-        ip: 0,
-        op: 84,
-        st: 0,
-        sr: 1,
-        ks: {
-          o: { a: 0, k: 94 },
-          r: { a: 0, k: 32 },
-          p: { a: 0, k: [40, 40, 0] },
-          a: { a: 0, k: [0, 0, 0] },
-          s: { a: 1, k: [key(0, 1), key(27, 105), key(69, 14), key(83, 1)] },
-        },
-        shapes: [
-          {
-            ty: "sr",
-            sy: 1,
-            pt: { a: 0, k: 4 },
-            p: { a: 0, k: [0, 0] },
-            r: { a: 0, k: 0 },
-            or: { a: 0, k: 33 },
-            ir: { a: 0, k: 8 },
-            os: { a: 0, k: 0 },
-            is: { a: 0, k: 0 },
-            d: 1,
-          },
-          {
-            ty: "fl",
-            c: { a: 0, k: [1, 0.94, 0.56, 1] },
-            o: { a: 0, k: 100 },
-            r: 1,
-          },
-        ],
-      },
-    ],
-  };
+// Midnight Chai is the only presentation, including for old bookmarks.
+localStorage.removeItem("look");
+const cleanURL = new URL(location.href);
+if (cleanURL.searchParams.has("look")) {
+  cleanURL.searchParams.delete("look");
+  history.replaceState(null, "", cleanURL);
 }
-function breathe() {
-  tween?.revert();
-  anim?.destroy();
-  clearInterval(frameTimer);
-  root.dataset.motion = running() ? "on" : "off";
-  $("motion").checked = running();
-  $("motion").disabled = reduce.matches;
-  const ascii = $("ascii");
-  ascii.textContent = "(  ~  )";
-  if (!running()) return;
-  if (window.gsap) {
-    tween = gsap.context(() => {
+$("settingsButton").onclick = () => studio.showModal();
+
+// Coordinates are in the 1536 × 1024 print. Match the centered object-fit crop.
+const canvas = $("monsoon"),
+  brush = canvas.getContext("2d");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const hint = el($("motion").parentElement, "", "small", "motionHint");
+$("motion").parentElement.after(hint);
+let frame = 0,
+  lastDraw = 0,
+  ambient,
+  visible = true;
+const tau = Math.PI * 2;
+const drops = Array.from({ length: 420 }, (_, i) => ({
+  x: Math.random() * 1660,
+  y: Math.random() * 1120,
+  speed: 440 + Math.random() * 280 + (i % 3) * 275,
+  length: 8 + Math.random() * 15 + (i % 3) * 9,
+}));
+const puddles = Array.from({ length: 62 }, (_, i) => ({
+  x: Math.random() * 1536,
+  y: 917 + Math.random() * 104,
+  phase: Math.random(),
+  speed: 0.65 + (i % 7) * 0.09,
+}));
+function resizeScene() {
+  const w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  if (!w || !h || !brush) return;
+  const ratio = Math.min(1.65, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * ratio);
+  canvas.height = Math.round(h * ratio);
+  const scale = Math.max(canvas.width / 1536, canvas.height / 1024);
+  brush.setTransform(
+    scale,
+    0,
+    0,
+    scale,
+    (canvas.width - 1536 * scale) / 2,
+    (canvas.height - 1024 * scale) / 2,
+  );
+}
+function glow(x, y, r, strength) {
+  const g = brush.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, "#fff6ae");
+  g.addColorStop(0.24, "#ffb738a0");
+  g.addColorStop(1, "#ff730000");
+  brush.globalAlpha = strength;
+  brush.fillStyle = g;
+  brush.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function lamplight(t) {
+  brush.globalCompositeOperation = "lighter";
+  for (const [x, y, phase] of [
+    [405, 437, 2],
+    [551, 421, 0],
+    [969, 445, 4],
+    [64, 291, 1],
+    [1457, 373, 5],
+  ]) {
+    const pulse =
+      0.46 +
+      0.12 * Math.sin(3.2 * t + phase) +
+      0.07 * Math.sin(7.13 * t + phase * 3) +
+      0.04 * Math.sin(15 * t + phase);
+    glow(x, y, 115, pulse);
+    glow(x, y, 45, pulse * 0.75);
+  }
+  glow(740, 608, 65, 0.22 + 0.07 * Math.sin(5 * t));
+  brush.globalCompositeOperation = "source-over";
+}
+function steam(t, x, y, height, phase) {
+  // Each ribbon widens and drifts as it rises. Feather the edge with overlapping strokes.
+  for (let strand = 0; strand < 2; strand++) {
+    const clock = t * 0.94 + phase + strand * 2.3;
+    const gradient = brush.createLinearGradient(x, y, x, y - height);
+    gradient.addColorStop(0, "#fff4c088");
+    gradient.addColorStop(0.38, "#fff8dfb0");
+    gradient.addColorStop(1, "#ffe7bc00");
+    brush.strokeStyle = gradient;
+    brush.lineCap = "round";
+    brush.beginPath();
+    for (let i = 0; i <= 46; i++) {
+      const u = i / 46;
+      const drift =
+        Math.sin(u * 9 - clock * 2.2) * (3 + u * 14) +
+        u * 12 * Math.sin(clock) +
+        strand * 5;
+      brush.lineTo(x + drift, y - u * height);
+    }
+    for (const [width, opacity] of [
+      [18, 0.08],
+      [10, 0.14],
+      [4, 0.24],
+    ]) {
+      brush.lineWidth = width;
+      brush.globalAlpha = opacity * (0.78 + 0.2 * Math.sin(clock));
+      brush.stroke();
+    }
+  }
+}
+function rain(t) {
+  brush.strokeStyle = "#d0e4ff";
+  for (let layer = 0; layer < 3; layer++) {
+    brush.lineWidth = [0.85, 1.15, 1.65][layer];
+    brush.globalAlpha = [0.29, 0.36, 0.24][layer];
+    brush.beginPath();
+    for (let i = layer; i < drops.length; i += 3) {
+      const d = drops[i],
+        y = ((t * d.speed + d.y) % 1120) - 52;
+      const x = d.x - y * 0.072 + Math.sin(t * 0.75) * 6;
+      // Keep the shaded interior dry. Only a few near drops cross the awning.
+      if (x > 165 && x < 1175 && y > 190 && y < 905 && (layer !== 2 || i % 5))
+        continue;
+      brush.moveTo(x, y);
+      brush.lineTo(x - 0.072 * d.length, y + d.length);
+    }
+    brush.stroke();
+  }
+  brush.lineWidth = 1.55;
+  for (const p of puddles) {
+    const u = (t * p.speed + p.phase) % 1;
+    brush.globalAlpha = 0.56 * (1 - u) ** 2;
+    brush.strokeStyle = p.x > 540 && p.x < 950 ? "#ffdc87" : "#c9dcff";
+    brush.beginPath();
+    brush.ellipse(p.x, p.y, 2 + u * 26, 0.55 + u * 4, 0, 0, tau);
+    brush.stroke();
+  }
+  brush.globalAlpha = 1;
+}
+function animateScene(now) {
+  frame = requestAnimationFrame(animateScene);
+  if (now - lastDraw < 32) return;
+  lastDraw = now;
+  const t = now / 1000;
+  brush.clearRect(0, 0, 1536, 1024);
+  lamplight(t);
+  steam(t, 468, 537, 121, 0);
+  steam(t, 733, 592, 88, 3);
+  steam(t, 962, 562, 102, 1.6);
+  rain(t);
+}
+function syncMotion() {
+  cancelAnimationFrame(frame);
+  ambient?.revert();
+  brush?.clearRect(0, 0, 1536, 1024);
+  const enabled = !reduced.matches && localStorage.motion !== "off";
+  root.dataset.motion = enabled ? "on" : "off";
+  $("motion").checked = enabled;
+  $("motion").disabled = reduced.matches;
+  hint.textContent = reduced.matches
+    ? "Your device has reduced motion enabled."
+    : "";
+  hint.hidden = !reduced.matches;
+  if (!enabled || !visible || document.hidden) return;
+  if (brush && canvas.clientWidth) {
+    resizeScene();
+    frame = requestAnimationFrame(animateScene);
+  }
+  if (window.gsap)
+    ambient = gsap.context(() =>
       gsap.fromTo(
         "#choices svg",
         { y: 0 },
@@ -517,78 +607,20 @@ function breathe() {
           yoyo: true,
           ease: "sine.inOut",
         },
-      );
-      gsap.fromTo(
-        "h1 em",
-        { opacity: 0.86 },
-        {
-          opacity: 1,
-          duration: 3.3,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        },
-      );
-    });
-  }
-  if (window.lottie)
-    anim = lottie.loadAnimation({
-      container: $("glints"),
-      renderer: "svg",
-      loop: false,
-      autoplay: true,
-      animationData: starAnimation(),
-    });
-  if (root.dataset.look === "pixel") {
-    const frames = ["(  ~  )", "( ~ ~ )", "( ~~~ )", "( ~ ~ )"];
-    let i = 0;
-    frameTimer = setInterval(
-      () => (ascii.textContent = frames[i++ % frames.length]),
-      400,
+      ),
     );
-  }
 }
-function paint(key) {
-  const [id, , font, title, accent] =
-    looks.find((a) => a[0] === key) || looks[0];
-  localStorage.look = root.dataset.look = id;
-  const image = document.querySelector(".kitchen img");
-  image.src = id === "chai" ? "/chai.jpg" : "/kitchen.jpg";
-  image.alt =
-    id === "chai"
-      ? "Chai stall at night in the rain"
-      : "A cook stirs curry at dusk";
-  const h = document.querySelector("h1");
-  h.replaceChildren(
-    title,
-    document.createElement("br"),
-    el(document.createDocumentFragment(), accent, "em"),
-  );
-  for (const b of $("styles").children)
-    b.setAttribute("aria-pressed", String(b.dataset.id === id));
-  breathe();
-}
-el(document.querySelector(".showpiece"), "", "pre").id = "ascii";
-for (const [id, name, font] of looks) {
-  const b = el($("styles"), "", "button");
-  b.dataset.id = id;
-  el(b, name, "span").style.fontFamily = font;
-  el(b, font, "small");
-  b.onclick = () => {
-    studio.close();
-    const url = new URL(location.href);
-    url.searchParams.set("look", id);
-    history.replaceState(null, "", url);
-    if (document.startViewTransition && running())
-      document.startViewTransition(() => paint(id));
-    else paint(id);
-  };
-}
-$("looks").onclick = () => studio.showModal();
 $("motion").onchange = () => {
   localStorage.motion = $("motion").checked ? "on" : "off";
-  breathe();
+  syncMotion();
 };
-reduce.addEventListener?.("change", breathe);
-document.addEventListener("visibilitychange", breathe);
-paint(new URLSearchParams(location.search).get("look") || localStorage.look);
+reduced.addEventListener?.("change", syncMotion);
+document.addEventListener("visibilitychange", syncMotion);
+if (window.ResizeObserver) new ResizeObserver(syncMotion).observe(canvas);
+else window.addEventListener("resize", syncMotion);
+if (window.IntersectionObserver)
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncMotion();
+  }).observe(canvas);
+syncMotion();

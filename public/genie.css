@@ -343,7 +343,7 @@ select {
   --tint: #fae5cf;
   --paper: #fff7e7;
   --bar: 78px;
-  --book: Fraunces, Georgia, serif;
+  --book: Playfair, Georgia, serif;
   background: var(--paper);
 }
 body {
@@ -413,37 +413,15 @@ main {
 .kitchen {
   position: relative;
   overflow: hidden;
-  background: #264639;
+  background: #1b2037;
 }
 .kitchen img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 52% 50%;
+  object-position: center;
   display: block;
   animation: print 0.58s ease-out;
-}
-.spark,
-.spark:before,
-.spark:after {
-  position: absolute;
-  display: block;
-  background: #ffefac;
-  width: 12px;
-  height: 16px;
-  clip-path: polygon(
-    50% 0,
-    60% 38%,
-    100% 50%,
-    60% 60%,
-    50% 100%,
-    40% 60%,
-    0 50%,
-    40% 38%
-  );
-  left: 13%;
-  top: 32%;
-  animation: twinkle 2s ease-in-out 2;
 }
 section {
   min-width: 0;
@@ -638,12 +616,6 @@ aside > .row:first-child {
     opacity: 0.6;
   }
 }
-@keyframes twinkle {
-  50% {
-    opacity: 0.12;
-    transform: scale(0.48);
-  }
-}
 @keyframes slide {
   from {
     opacity: 0.3;
@@ -718,9 +690,6 @@ aside > .row:first-child {
   .kitchen {
     flex: none;
     height: clamp(168px, 30dvh, 330px);
-  }
-  .kitchen img {
-    object-position: 50% 45%;
   }
   main:has(#intro[hidden]) .kitchen {
     display: none;
