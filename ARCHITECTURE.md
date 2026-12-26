@@ -11,8 +11,28 @@ flowchart LR
   REST[Commerce HTTP API] --> Tools
   Tools --> Catalog[Restaurant and dish JSON]
   Tools --> State[(Supabase PostgreSQL)]
-  State -->|Status events| Web
+  State -->|Order snapshots| Stream[Render SSE handler]
+  Stream -->|Status changes| Web
+  Planner <-->|Text and cart count / proposed plan| Gemini[Gemini]
 ```
+
+## Data model
+
+| Record | Key and relationships | Stored data |
+| --- | --- | --- |
+| `twiggy.users` | `id` primary key, unique nullable `email` | Password hash for registered users, serialized `state` and integer `revision`. Guests have no credentials. |
+| `twiggy.sessions` | `digest` primary key, `owner` references users.id | Expiry timestamp. Each login creates a separate session. |
+| `twiggy.account_events` | Generated `id`, `owner` references users.id | Signup, login or logout and event time. |
+| Catalogue JSON | Dish `restaurant_id` references restaurant `id` | Prices, allergens, dietary tags, preparation times and restaurant availability. |
+
+The [PostgreSQL schema](postgres.js) stores cart lines as dish IDs mapped to quantities within user state. The same state holds one pending confirmation and a list of orders with item snapshots. Tracking resolves an order ID within that list. The simulator derives delivery progress from elapsed time.
+
+## Trade-offs
+
+- A single versioned state record lets checkout update the cart, confirmation and orders atomically. Large histories increase write size and concurrent edits can conflict.
+- A bundled catalogue keeps evaluations reproducible. Menu or availability changes require redeployment.
+- In-process MCP calls keep a chat turn in one transaction. Separate live SDK tests cover authentication and the HTTP transport.
+- Rules keep checkout available during model outages. They understand fewer paraphrases, so live evaluations identify fallback responses separately.
 
 ## Trust boundaries
 

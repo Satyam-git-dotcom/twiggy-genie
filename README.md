@@ -8,6 +8,35 @@ Try “something spicy under ₹300 in 30 minutes, no peanuts, vegetarian”. Re
 
 Use POST `/api/eval/token` and Streamable HTTP at `https://twiggy-genie-api-mldm.onrender.com/mcp`. No path prefix or trailing slash is required. The free Render service can take time to wake up.
 
+## Test logins
+
+Open the [demo](https://twiggy-genie-nine-tau.vercel.app) in a new private window. A guest session starts automatically. Ask for “something spicy under ₹300 in 30 minutes, no peanuts, vegetarian”. Check the preview before confirming. All orders are simulations.
+
+For a returning customer, choose **Sign in → Create account**. Enter a unique test email and a password of 8–128 characters, save the profile, then sign out and sign back in with those credentials. Use a different email in another browser to test isolation. There is no shared password. Admin access is private. Automated clients should [request a fresh test token](#generate-a-fresh-bearer-token).
+
+## Feature status
+
+| Area | Implementation and evidence |
+| --- | --- |
+| M1 · Identity | Signup, login, profile, per-user sessions and cart isolation. Run `npm test`. |
+| M2 · Commerce | 120 restaurants, 3,000 dishes, six cities, filters and simulated delivery. Availability follows the supplied catalogue. |
+| M3 · MCP | `POST /api/eval/token` and Streamable HTTP `/mcp`. Run `npm run test:contract` against production to exercise the eight tools below. |
+| M4 · Genie | Gemini planning, clarification, edits and explicit approval. Rules handle approvals and model fallback. |
+| M5 · Safety | Server checks diet, allergens, budget, availability and double approval above ₹2,000. `npm run test:live` creates simulated orders. |
+| M6 · Evals | [40 live cases](#live-gemini-evaluation), 35 successful after retries. Five catalogue or budget conflicts remain. |
+| Extras | Streaming trace, order memory, live tracking, browser-dependent voice, limited Hinglish and time-based suggestions. No group links or weather integration. |
+
+## Development and AI usage log
+
+This retrospective covers December 22–27, 2026 in India time. The [public history](https://github.com/Satyam-git-dotcom/twiggy-genie/commits/main/) records commits on three distinct dates in that window. This is a summary of AI-assisted work, not a per-prompt transcript.
+
+| Date | Work and checks |
+| --- | --- |
+| Dec 22 | Codex assisted with [commerce, MCP and chat](https://github.com/Satyam-git-dotcom/twiggy-genie/commit/62e77a8), UI revisions, [planner validation](https://github.com/Satyam-git-dotcom/twiggy-genie/commit/528547e), admin reporting and migration preparation. |
+| Dec 23 | Codex assisted with deployment, Gemini instrumentation and [evaluation scripts and results](https://github.com/Satyam-git-dotcom/twiggy-genie/commit/3135b66). Gemini proposed search plans. Server rules retained approval authority. |
+| Dec 24–26 | No commits recorded in this repository. |
+| Dec 27 | Codex added a [high-value approval replay test](https://github.com/Satyam-git-dotcom/twiggy-genie/commit/81799ed), reviewed the submission docs and checked the live contract. The first token request returned HTTP 502. A retry passed all eight tools. |
+
 ## Planner
 
 Production uses Gemini 3.1 Flash-Lite on Render. Set GEMINI_API_KEY and GEMINI_MODEL on the server only. The planner sends the request text and cart count to Google. Approval, prices and profile constraints remain in server code. An indirect dessert request returned a Gemini search plan and a ₹148 rasmalai preview during live verification. Model failures fall back to rules.
@@ -34,6 +63,8 @@ npm ci
 npm start
 # Open http://localhost:3030
 ```
+
+For optional configuration, copy [the environment template](.env.example) with `cp .env.example .env`, edit the local copy and run `node --env-file=.env local.js` instead of `npm start`. Keep database credentials and Gemini keys on the server. Only the public API origin belongs in the frontend build.
 
 The server uses PORT and DB_FILE (defaults 3030 and twiggy.sqlite). For a single-instance deployment use a persistent volume and a TLS proxy that forwards Authorization, Host and X-Forwarded-Proto and disables SSE buffering.
 
