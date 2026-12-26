@@ -63,3 +63,9 @@ The planner proposes a constrained food category, spice preference or edit. Stri
 ## Owner-only reporting
 
 A separate private Site serves the read-only dashboard. Its Worker checks platform identity and the configured OWNER_EMAIL for every request, and checks origin and a custom header on report requests. Never expose this Worker on an origin that accepts untrusted identity headers. The server-only ADMIN_KEY authenticates the report request to the commerce backend, which stores only ADMIN_DIGEST. Both sides fail closed if unconfigured. Credentials are configured with Sites secrets and excluded from the repository. The response uses no-store and projects only email, account events, session expiry times and order summaries. The account_events table records successful signup, login and explicit logout from deployment onward. Reports exclude guest and evaluation users.
+
+## Shared orders
+
+The host starts from one restaurant. A random capability in a URL fragment identifies the invitation. The server stores its SHA-256 digest, restaurant and expiry inside the host’s existing state. A guest uses a separate authenticated session. The group endpoint accepts a limited projection and single-dish additions, never a host session, delivery address or approval. The normal commerce checks apply to the host. The guest’s diet, allergens and per-dish budget further filter new additions. A group is not a guarantee that every item is safe for every guest.
+
+Writes use the same optimistic revision check as checkout. An addition invalidates the host’s pending preview. Five-second polling keeps the interface simple at the cost of a short display delay. Anyone with a valid link can see the shared items and add a serving, so hosts should share privately and revoke the link when finished.

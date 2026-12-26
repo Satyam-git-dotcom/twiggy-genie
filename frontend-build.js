@@ -1,3 +1,4 @@
+import assets from "./assets.js";
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 const url = new URL(process.env.RENDER_ORIGIN);
 if (
@@ -16,4 +17,5 @@ writeFileSync(
     "fetch(" + JSON.stringify(url.origin + "/api/"),
   ),
 );
-copyFileSync("public/food.jpg", "frontend-dist/food.jpg");
+for (const [url, file] of Object.entries(assets))
+  copyFileSync(file, "frontend-dist/" + url);

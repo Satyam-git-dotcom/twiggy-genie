@@ -2,11 +2,20 @@
 
 [Open the live app](https://twiggy-genie-nine-tau.vercel.app) · [Architecture and safety](ARCHITECTURE.md)
 
-Try “something spicy under ₹300 in 30 minutes, no peanuts, vegetarian”. Review the restaurant, dish, allergens, ETA and price. Say “yes” to place a simulated order. “Make it two”, “swap the paneer for something less spicy”, “track my order”, “cancel my order” and “my usual” use the same tools. The app starts with a temporary vegetarian Bengaluru profile. Use Profile to edit it, or Sign in → Create account for persistent access. Voice input fills the composer for review. Sound enables spoken replies in supported browsers.
+Try “something spicy under ₹300 in 30 minutes, no peanuts, vegetarian”. Review the restaurant, dish, allergens, ETA and price. Say “yes” to place a simulated order. “Make it two”, “swap the paneer for something less spicy”, “track my order”, “cancel my order” and “my usual” use the same tools. The app starts with a temporary vegetarian Bengaluru profile. Use Profile to edit it, or Sign in → Create account for persistent access. Voice input fills the composer for review. Enable spoken replies in **Style → Read replies aloud** in supported browsers.
 
 **Submission API base** `https://twiggy-genie-api-mldm.onrender.com`
 
 Use POST `/api/eval/token` and Streamable HTTP at `https://twiggy-genie-api-mldm.onrender.com/mcp`. No path prefix or trailing slash is required. The free Render service can take time to wake up.
+
+## Bonus walkthrough
+
+1. Ask for “Mujhe sasta veg lunch chahiye”. Tap **Group order → Create invite link**. Open the copied link in a second browser profile. Friends can review their dietary settings and add compatible dishes from that restaurant. The host refreshes every five seconds. Review the new total in chat before approving. Invitations close on checkout, revocation, cart clearing or after an hour. Narrow per-request budgets can leave no room for additions.
+2. Switch **English** to **Hinglish** below the message box. Try “Mujhe kuch teekha veg 300 rupaye se kam 30 min mein, moongfali nahi”, “cart dikhao”, “nahi” or “mera order kahan hai”. The parser recognizes common Romanized and Devanagari phrases. Some messages remain English.
+3. In a compatible browser on HTTPS, allow the microphone, dictate, review the transcript and press Send. Recognition and speech synthesis use the browser and available Indian voices. Recognition may use the browser vendor’s servers. Voice cannot auto-submit. Read-aloud and synthesized percussion effects have independent opt-in switches.
+4. The fourth suggestion changes at 05:00, 11:00, 16:00 and 19:00 India time on page load. Choose **Style** to switch between Home kitchen, Midnight chai, Canteen, Sunday press and Tiffin club. Each can be linked with `?look=kitchen|chai|canteen|press|pixel` using one value. Motion respects the operating system and a local pause control.
+
+Run `npm run test:bonus:live` to exercise the deployed API with fresh simulated accounts. This creates simulated orders and can consume model quota. It does not test physical microphones or speakers.
 
 ## Test logins
 
@@ -24,7 +33,7 @@ For a returning customer, choose **Sign in → Create account**. Enter a unique 
 | M4 · Genie | Gemini planning, clarification, edits and explicit approval. Rules handle approvals and model fallback. |
 | M5 · Safety | Server checks diet, allergens, budget, availability and double approval above ₹2,000. `npm run test:live` creates simulated orders. |
 | M6 · Evals | [40 live cases](#live-gemini-evaluation), 35 successful after retries. Five catalogue or budget conflicts remain. |
-| Extras | Streaming trace, order memory, live tracking, browser-dependent voice, limited Hinglish and time-based suggestions. No group links or weather integration. |
+| Extras | Streaming trace, order memory, live tracking, browser-dependent voice, Hinglish, time-based suggestions and shared group carts. |
 
 ## Development and AI usage log
 
@@ -142,7 +151,7 @@ Run `npm run eval:live` from a clean checkout. This creates test accounts and si
 
 ## Local checks
 
-`npm test` runs fifteen browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
+`npm test` runs seventeen browser, integration and domain tests, including a real MCP client, concurrent approval, replay, expiry, isolation, injection exclusion, closed restaurants, safety and multi-turn swaps. `npm run eval` starts a fresh in-memory service, runs every supplied intent over HTTP and sends yes after previews. Both commands are independent of the running app.
 
 | Local measurement | Result |
 | --- | ---: |
@@ -167,7 +176,7 @@ The cards, chat previews and cart use 16 generated food photos matched by dish c
 
 “My usual” selects the most frequently ordered combination of dish IDs and quantities among non-cancelled orders. Ties favour the latest order. Add “from Chaat Hub 1” to restrict history to that restaurant. Reordering goes through normal cart checks and confirmation.
 
-The hosted demo passed the five-stage SSE lifecycle check. The production Render service serves /mcp directly. Voice depends on browser capabilities. Shared group links and weather-based suggestions are absent. Hidden tests and the competition unlock time were unavailable for independent verification.
+The hosted demo passed the five-stage SSE lifecycle check. The production Render service serves /mcp directly. Voice depends on browser capabilities. Suggestions use India time rather than weather. Hidden tests and the competition unlock time were unavailable for independent verification.
 
 ### Historical Llama 3.2 evaluation and contract verification
 

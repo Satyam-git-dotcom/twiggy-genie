@@ -1,3 +1,4 @@
+import assets from "./assets.js";
 import express from "express";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
@@ -105,9 +106,8 @@ app.use((req, res, next) => {
   }
   next();
 });
-app.get("/food.jpg", (req, res) =>
-  res.sendFile("public/food.jpg", { root: process.cwd() }),
-);
+for (const [url, file] of Object.entries(assets))
+  app.get("/" + url, (_, res) => res.sendFile(file, { root: process.cwd() }));
 app.use(express.raw({ type: () => true, limit: "64kb" }));
 app.use(async (req, res) => {
   const abort = new AbortController();

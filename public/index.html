@@ -4,875 +4,264 @@
     name="viewport"
     content="width=device-width, initial-scale=1"
   /><title>Twiggy · Genie</title>
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-    body {
-      margin: 0;
-      background: #f8f8f6;
-      color: #24211e;
-      font:
-        16px/1.5 system-ui,
-        sans-serif;
-    }
-    button,
-    input,
-    select {
-      font: inherit;
-      color: inherit;
-    }
-    button {
-      cursor: pointer;
-      background: white;
-      border: 1px solid #e5e3df;
-      border-radius: 14px;
-      padding: 10px 16px;
-      font-size: 14px;
-      font-weight: 550;
-    }
-    button:hover {
-      background: #fff2e9;
-      border-color: #f68451;
-    }
-    button:disabled {
-      opacity: 0.5;
-    }
-    header,
-    .row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    header {
-      height: 78px;
-      border-bottom: 1px solid #ebe9e5;
-      padding: 0 6%;
-      background: white;
-    }
-    strong.logo {
-      font-size: 30px;
-      letter-spacing: -2px;
-      color: #ef521a;
-      font-weight: 900;
-    }
-    header button {
-      border: none;
-      background: #f6f5f2;
-    }
-    main {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 340px;
-      gap: 24px;
-      max-width: 1290px;
-      padding: 26px 4%;
-      margin: auto;
-    }
-    section,
-    aside,
-    dialog {
-      background: white;
-      border: 1px solid #eae8e3;
-      border-radius: 24px;
-      box-shadow: 0 4px 14px #34271904;
-    }
-    section {
-      height: calc(100dvh - 130px);
-      display: flex;
-      flex-direction: column;
-      min-height: 510px;
-    }
-    aside {
-      align-self: start;
-      padding: 24px;
-    }
-    h2 {
-      font-size: 21px;
-      letter-spacing: -0.7px;
-      margin: 0;
-    }
-    #feed {
-      overflow: auto;
-      padding: 24px 6%;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-    #intro {
-      margin: auto;
-      text-align: center;
-      padding: 12px 0;
-    }
-    h1 {
-      font-size: clamp(30px, 3.2vw, 46px);
-      line-height: 1.1;
-      letter-spacing: -1.9px;
-      margin: 14px 0;
-    }
-    p,
-    small,
-    summary {
-      color: #716f69;
-    }
-    p {
-      margin: 8px 0 20px;
-    }
-    #choices {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 9px;
-      max-width: 510px;
-      margin: 26px auto 0;
-    }
-    #choices button {
-      border-radius: 32px;
-      padding: 11px 16px;
-    }
-    footer {
-      margin: 12px 5% 24px;
-      text-align: center;
-    }
-    form.row {
-      border: 1px solid #e1ddd7;
-      border-radius: 22px;
-      padding: 10px;
-      box-shadow: 0 5px 20px #36221609;
-      gap: 5px;
-    }
-    input,
-    select {
-      background: white;
-      border: 1px solid #ddd;
-      border-radius: 10px;
-      min-width: 0;
-      padding: 10px;
-      width: 100%;
-    }
-    #prompt {
-      flex: 1;
-      outline: none;
-      border: 0;
-    }
-    form.row:focus-within {
-      border-color: coral;
-    }
-    .primary {
-      background: #e94e13;
-      color: white;
-      border: 0;
-    }
-    .primary:hover {
-      background: #bc3e0e;
-    }
-    footer button {
-      display: grid;
-      place-items: center;
-      border: 0;
-      padding: 12px;
-    }
-    footer small {
-      display: block;
-      margin-top: 10px;
-      font-size: 12px;
-    }
-    #empty {
-      text-align: center;
-      padding: 46px 12px;
-    }
-    #empty p {
-      font-size: 14px;
-      margin: 7px 0;
-    }
-    #badge {
-      background: #fff0e7;
-      color: #b83e0e;
-      padding: 4px 11px;
-      border-radius: 18px;
-      font-size: 14px;
-    }
-    .line {
-      border-top: 1px solid #eee;
-      margin-top: 18px;
-      padding-top: 16px;
-      overflow-wrap: anywhere;
-    }
-    .me,
-    .bot {
-      align-self: flex-start;
-      margin: 8px 0;
-      padding: 14px 18px;
-      border-radius: 18px;
-      max-width: 92%;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      background: #f6f5f2;
-    }
-    .me {
-      align-self: flex-end;
-      background: #ffede2;
-    }
-    .bot button {
-      margin: 10px 6px 0 0;
-    }
-    details {
-      font-size: 13px;
-      overflow-wrap: anywhere;
-      color: #6c625e;
-    }
-    summary {
-      cursor: pointer;
-    }
-    dialog {
-      width: min(440px, 94%);
-      padding: 24px;
-    }
-    dialog::backdrop {
-      background: #24160855;
-    }
-    label {
-      display: block;
-      font-size: 14px;
-      margin: 9px 0;
-    }
-    dialog button {
-      margin-top: 8px;
-    }
-    svg {
-      vertical-align: middle;
-    }
-    #alert {
-      color: #b32d00;
-    }
-    #identity {
-      font-size: 14px;
-      color: #65615c;
-    }
-    #cart button {
-      margin: 12px 4px 0 0;
-    }
-    @media (max-width: 800px) {
-      main {
-        display: flex;
-        flex-direction: column;
-        padding: 12px;
-        gap: 12px;
-      }
-      aside {
-        width: 100%;
-      }
-      section {
-        height: 73dvh;
-      }
-      header {
-        height: 64px;
-        padding: 0 4%;
-      }
-      #identity {
-        display: none;
-      }
-      #intro svg {
-        width: 110px;
-        height: 82px;
-      }
-      #choices {
-        margin-top: 12px;
-      }
-      #choices button {
-        padding: 7px 10px;
-      }
-      footer {
-        margin: 6px 3% 12px;
-      }
-      #feed {
-        padding: 14px;
-      }
-      #empty {
-        padding: 14px;
-      }
-    }
-    body {
-      background:
-        radial-gradient(ellipse at 8% 0, #fff0de, transparent 50%), #f7f6f3;
-      color: #29221f;
-    }
-    header {
-      padding-inline: max(4%, calc((100% - 1180px) / 2));
-      height: 72px;
-      background: #ffffffed;
-    }
-    #account,
-    .me {
-      background: #322823;
-      color: white;
-    }
-    main {
-      max-width: 1280px;
-      padding: 24px 4%;
-      gap: 22px;
-    }
-    section,
-    aside {
-      box-shadow:
-        0 12px 36px #61311409,
-        0 2px 6px #61311405;
-      border-color: #ede5dc;
-      animation: arrive 0.42s ease-out;
-    }
-    section {
-      overflow: hidden;
-      height: calc(100dvh - 120px);
-      background: radial-gradient(ellipse at 50% 22%, #fff9f3, white 62%);
-    }
-    .geniebar {
-      padding: 15px 5%;
-      border-bottom: 1px solid #f1eae3;
-      background: #ffffffd9;
-    }
-    .geniebar small {
-      display: block;
-      font-size: 13px;
-    }
-    .mini {
-      display: grid;
-      place-items: center;
-      background: #fff1e3;
-      border-radius: 50%;
-      width: 44px;
-      height: 44px;
-    }
-    .mini svg {
-      width: 38px;
-      height: 34px;
-    }
-    #fresh {
-      font-size: 14px;
-      padding: 8px 14px;
-    }
-    #intro {
-      animation: arrive 0.45s ease-out;
-    }
-    #intro > svg {
-      animation: float 4s ease-in-out infinite;
-      filter: drop-shadow(0 8px 10px #f87f2815);
-    }
-    #intro svg g[fill="#321c14"] {
-      transform-origin: center;
-      transform-box: fill-box;
-      animation: blink 5s infinite;
-    }
-    #intro svg [stroke="#e8dacf"] {
-      animation: steam 2.6s ease-out infinite;
-      stroke: #d5a588;
-    }
-    h1 span {
-      color: #df4b15;
-    }
-    #intro p {
-      max-width: 425px;
-      margin: 13px auto 24px;
-      color: #746961;
-    }
-    #choices {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      max-width: 465px;
-      margin: 0 auto;
-      gap: 12px;
-    }
-    #choices button {
-      display: flex;
-      align-items: center;
-      text-align: left;
-      gap: 12px;
-      border-radius: 17px;
-      padding: 10px 12px;
-      border-color: #eee5dd;
-      box-shadow: 0 3px 6px #4c250705;
-    }
-    #choices i {
-      font: 22px/1 system-ui;
-      padding: 10px;
-      border-radius: 13px;
-      background: #ffede1;
-    }
-    #choices button:nth-child(2) i {
-      background: #edf6de;
-    }
-    #choices button:nth-child(3) i {
-      background: #ffecf2;
-    }
-    #choices button:nth-child(4) i {
-      background: #efeaff;
-    }
-    button,
-    form.row,
-    #choices i {
-      transition:
-        transform 0.2s,
-        box-shadow 0.2s,
-        border-color 0.2s,
-        background 0.2s;
-    }
-    button:enabled:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 14px #79331012;
-    }
-    button:enabled:active {
-      transform: scale(0.96);
-    }
-    #choices button:hover i {
-      transform: rotate(-9deg) scale(1.09);
-    }
-    #chat {
-      background: white;
-      box-shadow: 0 5px 25px #7535100d;
-    }
-    #chat:focus-within {
-      box-shadow: 0 0 0 4px #ff602017;
-    }
-    .me,
-    .bot,
-    details,
-    #cart > *,
-    dialog[open] {
-      animation: arrive 0.28s ease-out;
-    }
-    .me {
-      border-bottom-right-radius: 5px;
-    }
-    .bot {
-      background: #fff5eb;
-      border: 1px solid #ffe4cd;
-      border-bottom-left-radius: 5px;
-      padding: 17px 20px;
-      max-width: 85%;
-      line-height: 1.65;
-    }
-    .bot:before {
-      content: "Genie";
-      display: block;
-      color: #b5400c;
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-    .bot:empty:after {
-      content: "";
-      display: block;
-      width: 7px;
-      height: 7px;
-      border-radius: 100%;
-      background: #e1551c;
-      box-shadow:
-        12px 0 #ee9765,
-        24px 0 #ffcaa5;
-      animation: dots 0.75s infinite alternate;
-      margin: 8px 28px 8px 0;
-    }
-    .bot button:first-of-type,
-    #cart button:first-of-type {
-      background: #d94910;
-      color: white;
-      border-color: transparent;
-    }
-    details {
-      margin: 8px 0;
-      line-height: 1.8;
-    }
-    details div {
-      padding: 4px 10px;
-      border-left: 2px solid #f5d4b7;
-    }
-    #empty svg {
-      animation: float 5s ease-in-out infinite;
-    }
-    #empty {
-      padding: 40px 10px;
-    }
-    .restaurant {
-      font-weight: 650;
-      margin: 20px 0 12px;
-      color: #b33d0e;
-    }
-    .dish {
-      align-items: start;
-      font-size: 15px;
-      margin-top: 14px;
-    }
-    #cart small {
-      display: block;
-      margin: 5px 0;
-      line-height: 1.5;
-    }
-    .total {
-      font-size: 20px;
-    }
-    progress {
-      display: block;
-      width: 100%;
-      height: 7px;
-      accent-color: #e6531c;
-      margin: 18px 0 8px;
-      border: none;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    progress::-webkit-progress-bar {
-      background: #f5ece6;
-    }
-    progress::-webkit-progress-value {
-      background: #ef6027;
-    }
-    #cart br:not(#empty br) {
-      display: none;
-    }
-    @keyframes arrive {
-      from {
-        opacity: 0;
-        transform: translateY(9px);
-      }
-      to {
-        opacity: 1;
-        transform: none;
-      }
-    }
-    @keyframes float {
-      50% {
-        transform: translateY(-5px) rotate(-2deg);
-      }
-    }
-    @keyframes blink {
-      0%,
-      44%,
-      48%,
-      100% {
-        transform: scaleY(1);
-      }
-      46% {
-        transform: scaleY(0.08);
-      }
-    }
-    @keyframes steam {
-      0% {
-        opacity: 0;
-        transform: translateY(6px);
-      }
-      45% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        transform: translateY(-9px);
-      }
-    }
-    @keyframes dots {
-      to {
-        transform: translateY(-3px);
-        opacity: 0.5;
-      }
-    }
-    @media (max-height: 820px) {
-      #intro > svg {
-        width: 105px;
-        height: 82px;
-      }
-      #intro p {
-        margin: 8px auto 14px;
-      }
-      #feed {
-        padding-block: 12px;
-      }
-      h1 {
-        font-size: 34px;
-        margin: 5px 0;
-      }
-      #choices i {
-        padding: 6px;
-      }
-      footer {
-        margin-block: 6px 14px;
-      }
-    }
-    @media (max-width: 800px) {
-      header {
-        height: 60px;
-      }
-      main {
-        padding: 10px;
-        gap: 12px;
-      }
-      section {
-        height: calc(100dvh - 94px);
-        min-height: 510px;
-      }
-      .geniebar {
-        padding: 10px 4%;
-      }
-      #choices {
-        gap: 7px;
-      }
-      #choices button {
-        font-size: 14px;
-        padding: 9px 6px;
-        flex-direction: column;
-        gap: 5px;
-        text-align: center;
-      }
-      #choices i {
-        padding: 5px;
-        font-size: 19px;
-      }
-      #intro p {
-        font-size: 14px;
-        margin: 10px auto 15px;
-      }
-      h1 {
-        font-size: 30px;
-      }
-      #intro > svg {
-        height: 76px;
-      }
-      .bot {
-        max-width: 97%;
-      }
-      footer small {
-        font-size: 12px;
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *,
-      *:before,
-      *:after {
-        animation: none !important;
-        transition: none !important;
-        transform: none !important;
-      }
-    }
-    #choices {
-      max-width: 540px;
-      gap: 12px;
-    }
-    #choices button {
-      padding: 8px;
-      overflow: hidden;
-      position: relative;
-      text-align: left;
-      font-size: 15px;
-      line-height: 1.25;
-    }
-    #choices small,
-    .disclaimer {
-      display: block;
-      font-size: 12px;
-      color: #746963;
-      font-weight: 400;
-      margin-top: 5px;
-    }
-    .disclaimer {
-      margin-top: 14px;
-    }
-    .photo {
-      background-image: url("/food.jpg");
-      background-size: 400% 400%;
-      background-repeat: no-repeat;
-      display: block;
-      width: 72px;
-      flex: 0 0 72px;
-      aspect-ratio: 1;
-      border-radius: 13px;
-      transition: transform 0.28s ease;
-    }
-    #choices button:hover .photo {
-      transform: scale(1.06);
-    }
-    .dish {
-      align-items: center;
-      gap: 10px;
-    }
-    .dish .photo {
-      width: 58px;
-      flex-basis: 58px;
-    }
-    .dish b:nth-child(2) {
-      flex: 1;
-    }
-    #cart small {
-      font-size: 13px;
-    }
-    .bot .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .bot .actions button {
-      padding: 8px 12px;
-      margin: 0;
-      font-size: 14px;
-    }
-    .bot .actions button:not(.approve) {
-      background: white;
-      color: #472d22;
-      border: 1px solid #ebd8c8;
-    }
-    .bot .actions button:hover {
-      background: #ffe3cf;
-      color: #793007;
-    }
-    .bot .actions button:disabled {
-      display: none;
-    }
-    .bot .actions:has(button:disabled) {
-      margin-top: 0;
-    }
-    .bot .photo {
-      float: left;
-      margin: 4px 14px 8px 0;
-    }
-    .bot .actions {
-      clear: both;
-    }
-    #intro {
-      width: 100%;
-    }
-    @media (max-height: 850px) {
-      #choices .photo {
-        width: 55px;
-        flex-basis: 55px;
-      }
-      #intro > svg {
-        height: 70px;
-      }
-      #choices button {
-        padding: 6px;
-      }
-    }
-    @media (max-width: 800px) {
-      #choices button {
-        font-size: 14px;
-        text-align: center;
-        gap: 6px;
-      }
-      #choices .photo {
-        width: 64px;
-        flex-basis: 64px;
-      }
-      #choices small {
-        margin-top: 2px;
-      }
-      #intro > svg {
-        height: 58px;
-      }
-      #intro p {
-        margin: 8px auto 12px;
-      }
-      .disclaimer {
-        margin: 9px auto;
-      }
-      #choices {
-        gap: 8px;
-      }
-    }
-    @media (max-height: 700px) {
-      #intro > svg {
-        display: none;
-      }
-      #choices small {
-        display: none;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="/font.css" /><link
+    rel="stylesheet"
+    href="/genie.css"
+  />
+  <link rel="stylesheet" href="/studio.css" />
+  <script src="/gsap.min.js" defer></script>
+  <script src="/lottie.min.js" defer></script>
+  <script src="/studio.js" defer></script>
   <header>
-    <strong class="logo">twiggy<span style="color: #262321">.</span></strong>
-    <div class="row">
-      <span id="identity"></span><button id="profile">Profile</button
-      ><button id="account">Sign in</button>
-    </div>
+    <strong class="logo">twiggy<span>.</span></strong>
+    <button class="iconBtn" id="identity" title="Edit delivery details">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.85"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"
+        /></svg
+      ><span id="city">Bengaluru</span>
+    </button>
+    <button
+      class="iconBtn"
+      id="looks"
+      aria-label="Style and sound"
+      title="Style and sound"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      >
+        <circle cx="8" cy="9" r="5" />
+        <circle cx="16" cy="9" r="5" />
+        <circle cx="12" cy="16" r="5" /></svg
+      ><span>Style</span>
+    </button>
+    <button
+      class="iconBtn"
+      id="invite"
+      aria-label="Group order"
+      title="Group order"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      >
+        <circle cx="9" cy="8" r="4" />
+        <path
+          d="M2 21v-2a7 6 0 0 1 14 0v2M16 5a4 4 0 0 1 0 7m2 3q4 1 4 6"
+        /></svg
+      ><span>Group order</span>
+    </button>
+    <button class="iconBtn" id="profile" aria-label="Profile">
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.85"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a8 6 0 0 1 16 0v2"
+        /></svg
+      ><span>Profile</span></button
+    ><button id="account">Sign in</button>
+    <button
+      class="iconBtn"
+      id="cartToggle"
+      aria-controls="basket"
+      aria-expanded="false"
+      aria-label="Open cart"
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.85"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M5 7h14l2 14H3L5 7Zm4 2V6a3 3 0 0 1 6 0v3" /></svg
+      ><span class="bagLabel">Cart</span><span id="qty">0</span>
+    </button>
   </header>
-  <main>
+  <main data-drawn>
+    <div class="kitchen">
+      <img
+        fetchpriority="high"
+        src="/kitchen.jpg"
+        alt="A cook stirs a pot of curry in a warmly lit kitchen at dusk."
+      />
+      <div class="showpiece" aria-hidden="true">
+        <div class="plate"></div>
+        <div class="checkers"></div>
+      </div>
+      <svg class="steam" viewBox="0 0 120 160" fill="none" aria-hidden="true">
+        <path d="M29 157C109 98 -23 84 49 12" />
+        <path d="M72 140C140 82 39 73 97 18" /></svg
+      ><span id="glints" aria-hidden="true"></span
+      ><span class="spark" aria-hidden="true"></span>
+    </div>
     <section>
       <div class="geniebar row">
         <div class="row">
-          <span class="mini"></span>
           <div><b>Genie</b><small> Your food assistant</small></div>
         </div>
         <button
-          id="fresh"
-          title="Return to meal suggestions without clearing the cart"
+          id="sound"
+          class="iconBtn"
+          aria-label="Spoken replies"
+          title="Spoken replies"
+          aria-pressed="false"
         >
-          New chat
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M3 9h4l5-4v14l-5-4H3Zm13 0 6 6m0-6-6 6" />
+          </svg>
+        </button>
+        <button
+          class="iconBtn"
+          id="fresh"
+          aria-label="New chat"
+          title="New chat, keep cart"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 5v14M5 12h14" /></svg
+          ><span>New chat</span>
         </button>
       </div>
       <div id="feed" role="log">
         <div id="intro">
-          <svg
-            width="164"
-            height="128"
-            viewBox="0 0 164 128"
-            aria-label="Genie, a smiling bowl of noodles"
-          >
-            <ellipse cx="82" cy="116" rx="53" ry="6" fill="#f3e7db" />
-            <g fill="none" stroke-linecap="round" stroke-width="5">
-              <path d="M93 47L143 6M103 54L152 21" stroke="#492f22" />
-              <path
-                d="M43 57Q38 21 69 42Q89 58 76 26M57 58Q60 26 89 44T120 57M36 56Q57 36 86 56"
-                stroke="#ffaf23"
-              />
-              <path d="M55 26Q43 18 53 8M87 24Q77 15 86 6" stroke="#e8dacf" />
-            </g>
-            <path
-              d="M29 55Q31 107 72 111L72 116H94V111Q132 104 136 55Z"
-              fill="#ff632a"
-            />
-            <rect x="24" y="52" width="117" height="10" rx="5" fill="#e94911" />
-            <g fill="#321c14">
-              <circle cx="63" cy="78" r="4" />
-              <circle cx="101" cy="78" r="4" />
-            </g>
-            <path
-              d="M74 84Q82 95 90 84"
-              stroke="#321c14"
-              stroke-width="3"
-              fill="none"
-              stroke-linecap="round"
-            />
-            <path
-              d="M39 51Q15 42 20 25Q44 24 45 51M45 51Q40 33 58 31Q61 46 45 51"
-              fill="#5c944c"
-            />
-          </svg>
-          <h1>What are you <span>craving?</span></h1>
-          <p>Tell me what you like, how much to spend and when to deliver.</p>
+          <h1>What are you<br /><em>craving?</em></h1>
+          <p>
+            I’m Genie. Tell me what you’re in the mood for, or pick a starting
+            point.
+          </p>
           <div id="choices">
             <button data-msg="Something spicy under ₹300 in 30 minutes">
-              <span class="photo"></span
+              <svg aria-hidden="true" viewBox="0 0 60 56">
+                <path
+                  fill="#bf3415"
+                  d="M6 47Q24 46 33 19C40 3 59 19 46 33Q28 53 6 47"
+                />
+                <path
+                  fill="#f14a1e"
+                  d="M6 47Q24 46 33 19Q45 9 44 24Q31 45 6 47"
+                />
+                <path
+                  fill="#215633"
+                  d="M31 22Q32 13 41 13L46 4Q51 2 49 7L44 14Q51 16 50 24L43 20L39 24L39 19Z"
+                />
+                <path stroke="#ffd698" d="M24 40L32 32" stroke-width="2" /></svg
               ><span>Spicy under ₹300<small>Within 30 min</small></span>
             </button>
             <button data-msg="A light lunch">
-              <span class="photo"></span
+              <svg aria-hidden="true" viewBox="0 0 60 56">
+                <path
+                  fill="#498440"
+                  d="M14 35Q-2 15 14 21Q11 2 29 20Q47 -2 43 21Q61 11 48 37Z"
+                />
+                <path
+                  fill="#93ac41"
+                  d="M32 37Q19 24 36 16L40 29L52 24L48 39Z"
+                />
+                <circle cx="20" cy="28" r="8" fill="#ea5828" />
+                <path d="M6 31H54Q51 49 35 50H23Q10 48 6 31" fill="#2a516d" />
+                <path
+                  d="M14 34L20 45M25 34L27 47M37 34L35 47M47 34L43 44"
+                  stroke="#fff3cd"
+                  stroke-width="3"
+                /></svg
               ><span>Light lunch<small>Easy on the budget</small></span>
             </button>
             <button data-msg="Dessert under ₹200">
-              <span class="photo"></span
+              <svg aria-hidden="true" viewBox="0 0 60 56">
+                <path
+                  fill="#de9b42"
+                  d="M5 37Q9 25 20 25H48Q60 33 49 42L20 49Z"
+                />
+                <ellipse cx="30" cy="38" rx="26" ry="7" fill="#f0ba5c" />
+                <circle fill="#a23c18" cx="32" cy="20" r="12" />
+                <circle fill="#d0651d" cx="19" cy="30" r="12" />
+                <circle fill="#b24217" cx="40" cy="31" r="12" />
+                <path
+                  stroke="#ffb454"
+                  stroke-width="3"
+                  d="M12 28l5-5m16 6 6-5M25 15l4-3"
+                />
+                <path
+                  stroke="#738032"
+                  stroke-width="3"
+                  d="M19 22l4 2m16-2 6 3M28 9l6 4"
+                /></svg
               ><span>Something sweet<small>Under ₹200</small></span>
             </button>
             <button id="season" data-msg="Surprise me">
-              <span class="photo"></span><span id="occasion">Surprise me</span>
+              <svg aria-hidden="true" viewBox="0 0 60 56">
+                <path
+                  d="M15 27Q10 16 19 20Q28 6 35 17Q48 13 49 29"
+                  fill="#eab33d"
+                />
+                <path
+                  stroke="#ffefbb"
+                  stroke-width="3"
+                  d="M19 23l4-4m5 2 5 2m4-4 5 3"
+                />
+                <path
+                  fill="#c74a1c"
+                  d="M7 26H53L49 35Q54 43 41 50H19Q6 45 11 35Z"
+                />
+                <path
+                  stroke="#ffcd69"
+                  stroke-width="3"
+                  d="M10 32H50M12 38H48"
+                />
+                <path
+                  fill="#2a673e"
+                  d="M26 17Q15 17 15 8Q24 6 26 17Q27 6 38 5Q37 16 26 17"
+                /></svg
+              ><span id="occasion">Surprise me</span>
             </button>
           </div>
-          <small class="disclaimer"
-            >Illustrative photos · Your selection follows your profile</small
-          >
         </div>
       </div>
       <footer>
-        <button id="brain" type="button" hidden>Enable on-device AI</button>
         <form class="row" id="chat">
           <input
             id="prompt"
-            placeholder="Ask Genie for a meal…"
+            placeholder="Tell Genie what you’d like…"
             maxlength="500"
             autocomplete="off"
             required
@@ -903,23 +292,90 @@
               stroke="white"
               stroke-width="2"
             >
-              <path d="M3 4L21 12L3 20L6 12ZM6 12H20" />
+              <path d="M12 21V3M4 11L12 3L20 11" />
             </svg>
           </button>
         </form>
-        <small>Simulated delivery · You always confirm before ordering</small>
+        <div id="voiceStatus" role="status"></div>
+        <div class="under">
+          <button id="language" title="Switch voice language">English</button
+          ><small>Simulated delivery · You confirm every order</small
+          ><button id="fx" aria-pressed="false">Sound off</button>
+        </div>
       </footer>
     </section>
-    <aside>
+    <aside id="basket" aria-labelledby="basketTitle">
       <div class="row">
-        <h2>Your cart</h2>
-        <b id="badge">0 items</b>
+        <h2 id="basketTitle">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 7h14l2 14H3L5 7Zm4 2V6a3 3 0 0 1 6 0v3" /></svg
+          >Your cart
+        </h2>
+        <b id="badge" aria-live="polite">0 items</b>
+        <button id="closeCart" class="iconBtn" aria-label="Close cart">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 6l12 12M6 18 18 6" />
+          </svg>
+        </button>
       </div>
       <div id="cart"></div>
+      <button id="cartShare">Group order</button>
       <div class="line row">
-        <small id="budget"></small><button id="sound">Sound off</button>
+        <small id="budget">Budget ₹500</small
+        ><button id="editBudget">Edit profile</button>
       </div>
     </aside>
+    <template id="emptyArt"
+      ><div id="empty">
+        <svg viewBox="0 0 180 148" aria-hidden="true">
+          <circle cx="90" cy="75" r="66" fill="#fff4e8" />
+          <ellipse cx="92" cy="132" rx="55" ry="6" fill="#efdfcb" />
+          <g
+            stroke="#533023"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path fill="#ffba51" d="M79 73l29-54q8-13 20-6t4 21L99 90Z" />
+            <path fill="none" d="m108 22 9 6m-16 6 10 6m-17 5 9 6" />
+            <path
+              fill="#87ad56"
+              d="M72 80Q21 68 42 54Q22 29 51 35Q54 17 68 39Q83 23 81 70Z"
+            />
+            <path d="M51 45l23 31" fill="none" />
+            <path d="M47 58h86l-8 71H56Z" fill="#ff7736" />
+            <path d="M47 58h86v11H47z" fill="#ffac67" />
+            <path
+              d="M69 78v4a21 20 0 0 0 42 0v-4"
+              stroke="#fff"
+              fill="none"
+              stroke-width="5"
+            />
+            <path
+              d="M19 78h10m-5-5v10m121-36h13m-6-6v13m-9 49 7 5"
+              stroke="#ee652a"
+            />
+          </g></svg
+        ><b>Your cart is empty</b>
+        <p>Choose a suggestion or ask Genie to find your next meal.</p>
+      </div></template
+    >
   </main>
   <dialog id="modal">
     <form id="settings">
@@ -979,6 +435,7 @@
           coordinates.</small
         >
       </div>
+      <button id="brain" type="button" hidden>Enable on-device AI</button>
       <div id="alert"></div>
       <div class="row">
         <button class="primary" id="save">Save profile</button
@@ -986,6 +443,38 @@
       </div>
     </form>
   </dialog>
+  <dialog id="studio" aria-labelledby="styleHeading">
+    <div class="row">
+      <h2 id="styleHeading">Style &amp; sound</h2>
+      <button data-close>Close</button>
+    </div>
+    <p>Choose a look for this device.</p>
+    <div id="styles"></div>
+    <label><input type="checkbox" id="motion" /> Ambient motion</label>
+    <label><input type="checkbox" id="chimes" /> Kitchen sounds</label>
+    <small
+      >Jal tarang bowl taps, ghatam knocks and a brass manjira shimmer.</small
+    >
+    <label><input type="checkbox" id="talk" /> Read replies aloud</label>
+    <label
+      >Voice language<select id="locale">
+        <option value="en">English (India)</option>
+        <option value="hi">Hindi / Hinglish</option>
+      </select></label
+    >
+  </dialog>
+  <dialog id="party" aria-labelledby="groupHeading">
+    <div class="row">
+      <h2 id="groupHeading">Group order</h2>
+      <button data-close>Close</button>
+    </div>
+    <p id="groupInfo"></p>
+    <div id="shareTools"></div>
+    <div role="status" id="groupNotice"></div>
+    <div id="shared"></div>
+    <div id="options"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
   <script>
     const $ = (id) => document.getElementById(id),
       defaults = {
@@ -998,8 +487,7 @@
     let token = sessionStorage.token,
       p = defaults,
       busy = false,
-      mode,
-      sound = false;
+      mode;
     function el(parent, text, cls = "div", style = "") {
       const x = document.createElement(cls);
       x.className = style;
@@ -1085,7 +573,7 @@
       photo.title = "Illustrative food image";
       line.prepend(photo);
     }
-    document.querySelectorAll("#choices .photo").forEach(tile);
+
     const hour = Number(
       new Intl.DateTimeFormat("en-GB", {
         timeZone: "Asia/Kolkata",
@@ -1093,7 +581,7 @@
         hourCycle: "h23",
       }).format(new Date()),
     );
-    const [label, request, pic] =
+    const [label, request] =
       hour >= 5 && hour < 11
         ? ["Breakfast", "A light breakfast", 5]
         : hour >= 11 && hour < 16
@@ -1104,15 +592,17 @@
     $("season").dataset.msg = request;
     $("occasion").textContent = label + " pick";
     el($("occasion"), "Let Genie choose", "small");
-    tile($("season").querySelector(".photo"), pic);
+
     function button(parent, label, msg) {
       el(parent, label, "button").onclick = () => send(msg);
     }
     function cart(c) {
+      window.currentCart = c;
       const box = $("cart");
       box.replaceChildren();
       let n = c.items.reduce((a, d) => a + d.quantity, 0);
       if (
+        Number($("qty").textContent) !== n &&
         $("badge").animate &&
         !matchMedia("(prefers-reduced-motion: reduce)").matches
       )
@@ -1124,10 +614,24 @@
           ],
           { duration: 360 },
         );
+      if (
+        Number($("qty").textContent) !== n &&
+        $("qty").animate &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        $("qty").animate(
+          [
+            { transform: "scale(.8)" },
+            { transform: "scale(1.22)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 250 },
+        );
+      $("qty").textContent = n;
+      $("cartToggle").setAttribute("aria-label", "Open cart, " + n + " items");
       $("badge").textContent = n + " item" + (n === 1 ? "" : "s");
       if (!n) {
-        box.innerHTML =
-          '<div id="empty"><svg width="100" height="96" viewBox="0 0 100 96"><circle cx="50" cy="48" r="44" fill="#fff3ea"/><g stroke="#df602e" stroke-width="3" stroke-linejoin="round" fill="none"><path d="M30 36H70L74 73H26Z" fill="#fff"/><path d="M40 42V31a10 10 0 0 1 20 0V42M42 55Q50 65 58 55"/></g></svg><br><b>Your cart is empty</b><p>Pick a suggestion or tell Genie what you’d like to eat.</p></div>';
+        box.append($("emptyArt").content.cloneNode(true));
         return;
       }
       el(box, c.restaurant, "div", "restaurant");
@@ -1167,14 +671,11 @@
         sessionStorage.token = token;
       }
       p = await api("profile");
-      $("identity").textContent = p.city + " · " + p.diet;
+      $("city").textContent = p.city + " · " + p.diet;
       $("budget").textContent = "Budget ₹" + p.budget;
       $("account").textContent = sessionStorage.member ? "Sign out" : "Sign in";
       cart(await api("view_cart", {}));
     }
-    const mascot = $("intro").querySelector("svg").cloneNode(true);
-    mascot.setAttribute("aria-hidden", "true");
-    document.querySelector(".mini").append(mascot);
     $("fresh").onclick = () => {
       if (busy) return;
       const intro = $("intro");
@@ -1188,7 +689,6 @@
     }
     let brain;
     if (window.LanguageModel?.create) {
-      $("brain").hidden = false;
       $("brain").onclick = async () => {
         if (brain) {
           brain.destroy();
@@ -1207,6 +707,8 @@
     }
     async function send(message) {
       if (busy || !message.trim()) return;
+      if ($("basket").classList.contains("open")) drawer(false);
+      window.stopVoice?.();
       busy = true;
       $("fresh").disabled = true;
       $("chat").querySelector(".primary").disabled = true;
@@ -1225,6 +727,7 @@
         kind,
         order;
       try {
+        await ready;
         let plan;
         if (brain && !/^(yes|no|confirm|haan|cancel|track)/i.test(message)) {
           try {
@@ -1236,42 +739,47 @@
             );
           } catch {}
         }
-        await api("chat", { message, plan }, (e) => {
-          if (e.planner)
-            el(
-              trace,
-              "Planner · " + e.planner + (e.intent ? " · " + e.intent : ""),
-            );
-          if (e.tool) {
-            el(
-              trace,
-              e.tool +
-                " " +
-                JSON.stringify(e.args, (k, v) =>
-                  k === "confirmation_id" ? "approved preview" : v,
-                ),
-            );
-            count++;
-            summary.textContent =
-              count +
-              (count === 1 ? " step" : " steps") +
-              " · " +
-              e.tool.replaceAll("_", " ");
-          }
-          if (e.cart) summary.textContent = count + " steps · View activity";
-          if (e.cart) {
-            current = e.cart;
-            cart(e.cart);
-            kind = e.kind;
-            order = e.order;
-          }
-          if (e.chunk || e.error) answer.textContent += e.chunk || e.error;
-          scrollEnd();
-        });
-        if (sound)
-          speechSynthesis.speak(
-            new SpeechSynthesisUtterance(answer.textContent),
-          );
+        await api(
+          "chat",
+          { message, plan, language: localStorage.lang === "hi" ? "hi" : "en" },
+          (e) => {
+            if (e.planner)
+              el(
+                trace,
+                "Planner · " + e.planner + (e.intent ? " · " + e.intent : ""),
+              );
+            if (e.tool) {
+              el(
+                trace,
+                e.tool +
+                  " " +
+                  JSON.stringify(e.args, (k, v) =>
+                    k === "confirmation_id" ? "approved preview" : v,
+                  ),
+              );
+              count++;
+              summary.textContent =
+                count +
+                (count === 1 ? " step" : " steps") +
+                " · " +
+                e.tool.replaceAll("_", " ");
+            }
+            if (e.cart) summary.textContent = count + " steps · View activity";
+            if (e.cart) {
+              current = e.cart;
+              cart(e.cart);
+              kind = e.kind;
+              order = e.order;
+            }
+            if (e.chunk || e.error) answer.textContent += e.chunk || e.error;
+            scrollEnd();
+          },
+        );
+        window.dispatchEvent(
+          new CustomEvent("genie-reply", {
+            detail: { kind, text: answer.textContent },
+          }),
+        );
         const single = current?.items.length === 1 ? current.items[0] : null;
         const actions = el(answer, "", "div", "actions");
         if (["preview", "reconfirm"].includes(kind)) {
@@ -1340,6 +848,7 @@
     function openForm(m) {
       mode = m;
       $("alert").textContent = "";
+      $("brain").hidden = m !== "profile" || !window.LanguageModel?.create;
       $("credentials").hidden = m === "profile";
       $("fields").hidden = m === "login";
       $("toggle").hidden = m === "profile";
@@ -1391,25 +900,51 @@
         $("alert").textContent = e.message;
       }
     };
-    $("sound").onclick = () => {
-      sound = !sound;
-      $("sound").textContent = sound ? "Sound on" : "Sound off";
+
+    function drawer(open) {
+      const panel = $("basket");
+      panel.classList.toggle("open", open);
+      $("cartToggle").setAttribute("aria-expanded", String(open));
+      document.querySelector("header").inert = open;
+      document.querySelector("section").inert = open;
+      if (open) {
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute("aria-modal", "true");
+        $("closeCart").focus();
+      } else {
+        panel.removeAttribute("role");
+        panel.removeAttribute("aria-modal");
+        $("cartToggle").focus();
+      }
+    }
+    $("cartToggle").onclick = () => drawer(true);
+    $("closeCart").onclick = () => drawer(false);
+    $("identity").onclick = $("editBudget").onclick = () => {
+      if ($("basket").classList.contains("open")) drawer(false);
+      openForm("profile");
     };
-    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Speech) $("mic").style.display = "none";
-    $("mic").onclick = () => {
-      const r = new Speech();
-      r.lang = "en-IN";
-      r.onresult = (e) => {
-        $("prompt").value = e.results[0][0].transcript;
-      };
-      r.onend = () => ($("prompt").placeholder = "Ask Genie for a meal…");
-      $("prompt").placeholder = "Listening…";
-      r.start();
-    };
-    init().catch((e) => {
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("basket").classList.contains("open"))
+        drawer(false);
+    });
+    document.addEventListener("click", (e) => {
+      if (
+        $("basket").classList.contains("open") &&
+        !$("basket").contains(e.target) &&
+        !$("cartToggle").contains(e.target)
+      )
+        drawer(false);
+    });
+    const ready = init();
+    ready.catch(() => {
       sessionStorage.clear();
-      el($("feed"), e.message + " · Reload to start again.");
+      $("intro").hidden = true;
+      el(
+        $("feed"),
+        "Unable to connect to Genie. Please reload to try again.",
+        "div",
+        "bot",
+      );
     });
   </script>
 </html>
