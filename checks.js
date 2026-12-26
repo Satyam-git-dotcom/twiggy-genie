@@ -79,6 +79,12 @@ test("expired and high-value approvals, lifecycle", () => {
     second = run("place_order", { confirmation_id: next.confirmation_id });
   assert.equal(s.orders.length, 0);
   assert.notEqual(second.confirmation_id, next.confirmation_id);
+  // Replaying the first approval must never count as a second approval.
+  assert.throws(
+    () => run("place_order", { confirmation_id: next.confirmation_id }),
+    /Invalid or expired confirmation/,
+  );
+  assert.equal(s.orders.length, 0);
   const o = run("place_order", { confirmation_id: second.confirmation_id });
   assert.deepEqual(
     [0, 1, 2, 3, 4].map((i) =>
