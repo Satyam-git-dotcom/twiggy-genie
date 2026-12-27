@@ -318,10 +318,88 @@ document.addEventListener(
 );
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let listening, draft;
+// A separate opt-in soundscape. No audio resource or context until a gesture.
+const ambience = $("ambience");
+ambience.checked = false;
+ambience.disabled = !AudioEngine;
+let stall;
+function stallLoop() {
+  const rate = ctx.sampleRate;
+  const buffer = ctx.createBuffer(1, rate * 24, rate);
+  const samples = buffer.getChannelData(0);
+  let low = 0,
+    air = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const noise = Math.random() * 2 - 1;
+    low += 0.04 * (noise - low);
+    air += 0.48 * (noise - air);
+    samples[i] =
+      (low + air * 0.19) * (0.8 + 0.14 * Math.sin(((i / rate) * Math.PI) / 4));
+  }
+  // Scattered drops on the awning, then pairs of glasses touching.
+  function ring(time, frequency, decay, level) {
+    const start = Math.floor(time * rate);
+    for (let i = 0; i < rate * decay * 6; i++) {
+      const t = i / rate;
+      samples[(start + i) % samples.length] +=
+        level * Math.sin(2 * Math.PI * frequency * t) * Math.exp(-t / decay);
+    }
+  }
+  for (let i = 0; i < 920; i++)
+    ring(
+      Math.random() * 24,
+      550 + Math.random() * 2400,
+      0.012,
+      Math.random() * 0.3,
+    );
+  for (const time of [3, 3.16, 12.6, 19.8, 20.06]) {
+    const hz = 1510 + 160 * Math.random();
+    ring(time, hz, 0.083, 0.38);
+    ring(time, hz * 2.56, 0.035, 0.19);
+  }
+  const source = ctx.createBufferSource(),
+    volume = ctx.createGain();
+  source.buffer = buffer;
+  source.loop = true;
+  volume.gain.value = 0;
+  source.connect(volume).connect(ctx.destination);
+  source.start();
+  return { source, volume };
+}
+function mixStall() {
+  if (!stall) return;
+  const audible = ambience.checked && !document.hidden && !listening;
+  stall.volume.gain.setTargetAtTime(
+    audible ? 0.075 : 0,
+    ctx.currentTime,
+    audible ? 0.35 : 0.025,
+  );
+  if (!ambience.checked) {
+    stall.source.stop(ctx.currentTime + 0.2);
+    stall = null;
+  }
+}
+ambience.onchange = async () => {
+  try {
+    if (ambience.checked) {
+      ctx ??= new AudioEngine();
+      await ctx.resume();
+      if (ambience.checked) stall ??= stallLoop();
+    }
+    mixStall();
+  } catch {
+    ambience.checked = false;
+    mixStall();
+    $("voiceStatus").textContent = "Ambience unavailable in this browser.";
+  }
+};
+document.addEventListener("visibilitychange", mixStall);
+
 function stopVoice() {
   if (listening) {
     const old = listening;
     listening = null;
+    mixStall();
     old.abort();
     $("mic").setAttribute("aria-pressed", "false");
     $("voiceStatus").textContent = "";
@@ -350,6 +428,7 @@ $("mic").onclick = () => {
   }
   window.speechSynthesis?.cancel();
   const r = (listening = new Recognition());
+  mixStall();
   draft = $("prompt").value.trim();
   r.lang = localStorage.lang === "hi" ? "hi-IN" : "en-IN";
   r.interimResults = true;
@@ -386,6 +465,7 @@ $("mic").onclick = () => {
   r.onend = () => {
     if (listening !== r) return;
     listening = null;
+    mixStall();
     $("mic").setAttribute("aria-pressed", "false");
     if (status.textContent.includes("Tap to stop"))
       status.textContent = heard
@@ -397,6 +477,7 @@ $("mic").onclick = () => {
     r.start();
   } catch {
     listening = null;
+    mixStall();
     status.textContent = "Voice unavailable. Try typing instead.";
   }
 };
@@ -565,12 +646,91 @@ function rain(t) {
   }
   brush.globalAlpha = 1;
 }
+// Rig the print at the cuff. Cache the wall and shirt exposed by the lift.
+const print = canvas.previousElementSibling;
+let rig;
+function preparePour() {
+  const arm = new Path2D(
+    "M587 474 Q587 468 595 457 C605 433 621 429 644 409 Q659 389 674 391 Q692 388 692 402 L704 399 Q712 414 709 431 L703 436 L683 436 Q678 443 675 436 L665 436 Q662 435 661 428 L655 428 Q643 438 634 461 Q631 481 612 494 Q591 486 587 474Z",
+  );
+  const plate = document.createElement("canvas");
+  plate.width = 160;
+  plate.height = 185;
+  const b = plate.getContext("2d");
+  b.translate(-578, -385);
+  b.save();
+  b.clip(
+    new Path2D(
+      "M588 467 L600 437 L668 385 L713 389 L716 445 L657 446 L637 456 L632 465 L610 482Z",
+    ),
+  );
+  b.drawImage(print, 715, 396, 29, 60, 585, 385, 135, 98);
+  b.restore();
+  // Sample beside the baked-in stream, keeping the shirt seam in place.
+  for (let y = 428; y < 570; y++) {
+    const x =
+      y < 483 ? 705 + 15 * Math.sqrt((y - 428) / 55) : 720 + (y - 483) * 0.092;
+    b.drawImage(print, Math.round(x + 6), y, 6, 1, x - 6, y, 12, 1);
+  }
+  return { arm, plate };
+}
+function pour(t) {
+  if (!print.naturalWidth || !window.Path2D) return;
+  rig ??= preparePour();
+  const angle = -0.073 * (1 - Math.cos(t * 1.28));
+  brush.save();
+  brush.drawImage(rig.plate, 578, 385);
+  brush.save();
+  brush.translate(612, 478);
+  brush.rotate(angle);
+  brush.translate(-612, -478);
+  brush.clip(rig.arm);
+  brush.drawImage(print, 580, 385, 140, 115, 580, 385, 140, 115);
+  brush.restore();
+  // Rotate the lip around the same pivot. Gravity accelerates the falling tea.
+  const x = 612 + 93 * Math.cos(angle) + 47 * Math.sin(angle);
+  const y = 478 + 93 * Math.sin(angle) - 47 * Math.cos(angle);
+  const end = 729 + Math.sin(4 * t);
+  brush.lineCap = "round";
+  for (const [width, color, offset] of [
+    [5.6, "#c36322", 0],
+    [4.7, "#ffa339", 0],
+    [1.3, "#ffe5a5", -1],
+  ]) {
+    brush.beginPath();
+    brush.moveTo(x + offset, y);
+    brush.quadraticCurveTo((x + end) / 2 + offset, y + 9, end + offset, 571);
+    brush.lineWidth = width;
+    brush.strokeStyle = color;
+    if (offset) {
+      brush.setLineDash([12, 14, 3, 24]);
+      brush.lineDashOffset = -t * 212;
+    }
+    brush.stroke();
+  }
+  brush.fillStyle = "#ffe5aa";
+  for (let i = 0; i < 6; i++) {
+    const u = (t * 2.8 + i / 6) % 1;
+    brush.globalAlpha = 1 - u;
+    brush.beginPath();
+    brush.arc(
+      end + (i % 2 ? 1 : -1) * u * (7 + i),
+      571 - 24 * u * (1 - u),
+      1.35,
+      0,
+      tau,
+    );
+    brush.fill();
+  }
+  brush.restore();
+}
 function animateScene(now) {
   frame = requestAnimationFrame(animateScene);
   if (now - lastDraw < 32) return;
   lastDraw = now;
   const t = now / 1000;
   brush.clearRect(0, 0, 1536, 1024);
+  pour(t);
   lamplight(t);
   steam(t, 468, 537, 121, 0);
   steam(t, 733, 592, 88, 3);
