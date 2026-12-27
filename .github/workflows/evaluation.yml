@@ -1,0 +1,46 @@
+name: Genie evaluation health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '6,16,26,36,46,56 * 27,28 12 *'
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check production without creating accounts or placing orders
+        shell: bash
+        run: |
+          now=$(date -u +%Y%m%d%H%M)
+          if (( now < 202612271128 || now >= 202612281128 )); then
+            echo "Outside evaluation window"
+            exit 0
+          fi
+          origin=https://twiggy-genie-nine-tau.vercel.app
+          api=https://twiggy-genie-api-mldm.onrender.com
+          failed=0
+          probe() {
+            local url=$1 expected=$2 pattern=$3 result code elapsed
+            shift 3
+            for attempt in 1 2; do
+              result=$(curl -sS --max-time 35 --connect-timeout 8 -o response -w '%{http_code} %{time_total}' "$@" "$url") || result="000 35"
+              read -r code elapsed <<< "$result"
+              echo "$url attempt $attempt HTTP $code in ${elapsed}s" | tee -a "$GITHUB_STEP_SUMMARY"
+              if [[ "$code" == "$expected" ]] && grep -Fq "$pattern" response; then
+                if (( ${elapsed%.*} >= 5 || attempt > 1 )); then
+                  echo "::warning::Slow or recovered response from $url"
+                fi
+                return 0
+              fi
+              if (( attempt == 1 )); then sleep 5; fi
+            done
+            echo "::error::Unexpected response from $url"
+            failed=1
+          }
+          probe "$origin/" 200 'id="chat"'
+          probe "$api/healthz" 200 '"ok":true'
+          # Verify both auth gates without storing credentials or using Gemini.
+          probe "$api/api/chat" 401 '"Sign in again"' -H "Origin: $origin" -H 'Content-Type: application/json' -d '{}'
+          probe "$api/mcp" 401 '"Sign in again"' -H 'Content-Type: application/json' -d '{}'
+          exit "$failed"
