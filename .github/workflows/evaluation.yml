@@ -2,7 +2,7 @@ name: Genie evaluation health
 on:
   workflow_dispatch:
   schedule:
-    - cron: '6,16,26,36,46,56 * 27,28 12 *'
+    - cron: '6,16,26,36,46,56 * * 12,1 *'
 permissions: {}
 jobs:
   probe:
@@ -12,8 +12,9 @@ jobs:
       - name: Check production without creating accounts or placing orders
         shell: bash
         run: |
+          # Stop at midnight IST on 1 February 2027.
           now=$(date -u +%Y%m%d%H%M)
-          if (( now < 202612271128 || now >= 202612281128 )); then
+          if (( now < 202612271128 || now >= 202701311830 )); then
             echo "Outside evaluation window"
             exit 0
           fi
