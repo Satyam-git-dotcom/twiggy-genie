@@ -29,14 +29,17 @@
   margin: 10px 8px 0 0;
 }
 #groupNotice,
+#connection,
 #voiceStatus {
   color: var(--hot);
   font-size: 14px;
   margin: 12px 0;
 }
+#connection,
 #voiceStatus {
   text-align: center;
 }
+#connection:empty,
 #voiceStatus:empty,
 #groupNotice:empty {
   display: none;

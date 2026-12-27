@@ -166,7 +166,7 @@ async function showGroup() {
   $("groupHeading").textContent = invited ? "Join the table" : "Group order";
   $("groupInfo").textContent = "Loading your cart…";
   try {
-    await ready;
+    await connect();
     if (invited) {
       control(tools, "Leave group", forgetGuest);
     } else if (!ownerLink) {

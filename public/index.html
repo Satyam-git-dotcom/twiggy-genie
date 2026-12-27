@@ -287,6 +287,7 @@
             </svg>
           </button>
         </form>
+        <div id="connection" role="status"></div>
         <div id="voiceStatus" role="status"></div>
         <div class="under">
           <button id="language" title="Switch voice language">English</button
@@ -485,8 +486,9 @@
       parent.append(x);
       return x;
     }
-    async function api(path, data, event) {
+    async function api(path, data, event, signal) {
       const r = await fetch("/api/" + path, {
+        signal,
         method: data ? "POST" : "GET",
         headers: {
           "content-type": "application/json",
@@ -494,7 +496,17 @@
         },
         body: data ? JSON.stringify(data) : undefined,
       });
-      if (!r.ok) throw Error((await r.json()).error);
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({}));
+        if (r.status === 401 && token && !["login","signup"].includes(path)) {
+          token = undefined;
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("member");
+          $("account").textContent = "Sign in";
+          ready = null;
+        }
+        throw Object.assign(Error(body.error || "Service unavailable"), {status:r.status});
+      }
       if (!event) return r.json();
       let buf = "";
       function consume(chunk) {
@@ -657,16 +669,17 @@
       button(box, "Review", "preview");
       button(box, "Clear", "clear cart");
     }
-    async function init() {
+    async function init(signal) {
+      const startup = (path, data) => api(path, data, undefined, signal);
       if (!token) {
-        token = (await api("eval/token", defaults)).token;
+        token = (await startup("eval/token", defaults)).token;
         sessionStorage.token = token;
       }
-      p = await api("profile");
+      p = await startup("profile");
       $("city").textContent = p.city + " · " + p.diet;
       $("budget").textContent = "Budget ₹" + p.budget;
       $("account").textContent = sessionStorage.member ? "Sign out" : "Sign in";
-      cart(await api("view_cart", {}));
+      cart(await startup("view_cart", {}));
     }
     $("fresh").onclick = () => {
       if (busy) return;
@@ -714,12 +727,12 @@
         summary = el(trace, "Checking options…", "summary"),
         answer = el($("feed"), "", "div", "bot");
       scrollEnd();
-      let current;
+      let current, submitted = false;
       let count = 0,
         kind,
         order;
       try {
-        await ready;
+        await connect();
         let plan;
         if (brain && !/^(yes|no|confirm|haan|cancel|track)/i.test(message)) {
           try {
@@ -731,6 +744,7 @@
             );
           } catch {}
         }
+        submitted = true;
         await api(
           "chat",
           { message, plan, language: localStorage.lang === "hi" ? "hi" : "en" },
@@ -817,6 +831,14 @@
             scrollEnd();
           }).catch(() => el($("feed"), "Tracking paused. Ask for status."));
       } catch (e) {
+        if (!submitted || e.status === 401) {
+          summary.textContent = "Message not sent";
+          answer.textContent = e.status === 401
+            ? "Session expired. Sign in again to continue with your cart."
+            : "Genie is unavailable. Please try sending again.";
+          if (!$("prompt").value) $("prompt").value = message;
+          return;
+        }
         summary.textContent = "Connection interrupted";
         answer.textContent =
           "I couldn’t finish loading that reply. Check your cart before trying again.";
@@ -927,16 +949,45 @@
       )
         drawer(false);
     });
-    const ready = init();
-    ready.catch(() => {
-      sessionStorage.clear();
-      $("intro").hidden = true;
-      el(
-        $("feed"),
-        "Unable to connect to Genie. Please reload to try again.",
-        "div",
-        "bot",
-      );
-    });
+    // Share one startup across chat and group orders. Never replay chat or checkout.
+    let ready;
+    function connect() {
+      if (ready) return ready;
+      const status = $("connection");
+      status.replaceChildren();
+      ready = (async () => {
+        const slow = setTimeout(() => status.textContent = "Connecting to Genie…", 1200);
+        try {
+          for (const delay of [0, 1500, 3500, 7000, 12000]) {
+            if (delay) {
+              status.textContent = "Genie is waking up. Reconnecting…";
+              await new Promise(resolve => setTimeout(resolve, delay));
+            }
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 18000);
+            try {
+              await init(controller.signal);
+              status.replaceChildren();
+              return;
+            } catch (error) {
+              if (delay === 12000 || (error.status && error.status < 500 && error.status !== 408)) throw error;
+            } finally {
+              clearTimeout(timeout);
+            }
+          }
+        } finally {
+          clearTimeout(slow);
+        }
+      })().catch(error => {
+        ready = null;
+        status.textContent = error.status === 401 ? "Session expired. Sign in again or " : "Couldn’t connect. ";
+        const retry = el(status, error.status === 401 ? "Continue as guest" : "Retry", "button");
+        retry.type = "button";
+        retry.onclick = () => connect().catch(() => {});
+        throw error;
+      });
+      return ready;
+    }
+    connect().catch(() => {});
   </script>
 </html>
