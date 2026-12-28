@@ -4,10 +4,11 @@ on:
   schedule:
     - cron: '6,16,26,36,46,56 * * 12,1 *'
 permissions: {}
+concurrency: genie-evaluation-health
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 7
     steps:
       - name: Check production without creating accounts or placing orders
         shell: bash
@@ -22,26 +23,36 @@ jobs:
           api=https://twiggy-genie-api-mldm.onrender.com
           failed=0
           probe() {
-            local url=$1 expected=$2 pattern=$3 result code elapsed
+            local url=$1 expected=$2 pattern=$3 result code elapsed delay
             shift 3
-            for attempt in 1 2; do
-              result=$(curl -sS --max-time 35 --connect-timeout 8 -o response -w '%{http_code} %{time_total}' "$@" "$url") || result="000 35"
+            local delays=(0 10)
+            # A sleeping Render instance can return several fast 502s before startup.
+            if [[ "$url" == "$api/healthz" ]]; then
+              delays=(0 15 25 35 45)
+            fi
+            for delay in "${delays[@]}"; do
+              sleep "$delay"
+              result=$(curl -sS --max-time 25 --connect-timeout 8 -o response -w '%{http_code} %{time_total}' "$@" "$url") || result="000 25"
               read -r code elapsed <<< "$result"
-              echo "$url attempt $attempt HTTP $code in ${elapsed}s" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "$url HTTP $code in ${elapsed}s" | tee -a "$GITHUB_STEP_SUMMARY"
               if [[ "$code" == "$expected" ]] && grep -Fq "$pattern" response; then
-                if (( ${elapsed%.*} >= 5 || attempt > 1 )); then
+                if (( ${elapsed%.*} >= 5 || delay > 0 )); then
                   echo "::warning::Slow or recovered response from $url"
                 fi
                 return 0
               fi
-              if (( attempt == 1 )); then sleep 5; fi
+              case "$code" in
+                000|408|429|5??) ;;
+                *) break ;;
+              esac
             done
-            echo "::error::Unexpected response from $url"
-            failed=1
+            echo "::error::Unexpected response from $url (HTTP $code)"
+            return 1
           }
-          probe "$origin/" 200 'id="chat"'
-          probe "$api/healthz" 200 '"ok":true'
+          probe "$origin/" 200 'id="chat"' || failed=1
+          # Avoid flooding the sleeping service or reporting three errors for one outage.
+          probe "$api/healthz" 200 '"ok":true' || exit 1
           # Verify both auth gates without storing credentials or using Gemini.
-          probe "$api/api/chat" 401 '"Sign in again"' -H "Origin: $origin" -H 'Content-Type: application/json' -d '{}'
-          probe "$api/mcp" 401 '"Sign in again"' -H 'Content-Type: application/json' -d '{}'
+          probe "$api/api/chat" 401 '"Sign in again"' -H "Origin: $origin" -H 'Content-Type: application/json' -d '{}' || failed=1
+          probe "$api/mcp" 401 '"Sign in again"' -H 'Content-Type: application/json' -d '{}' || failed=1
           exit "$failed"
